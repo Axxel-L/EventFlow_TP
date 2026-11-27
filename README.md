@@ -100,6 +100,29 @@ compose.yaml                      tous les services
 
 ---
 
+## Raccourcis `make`
+
+Un [Makefile](Makefile) regroupe les commandes courantes. Tapez `make` pour la liste complète.
+
+```bash
+make up                                  # démarre tout et affiche les URL
+make down                                # arrête (les données sont conservées)
+make reset                               # ⚠ repart de zéro (base comprise)
+make logs s=worker                       # logs d'un service
+make entity n=Registration               # crée / modifie une entité
+make migration && make migrate           # génère puis applique une migration
+make component n=events/event-detail     # crée un composant Angular
+make require p=stripe/stripe-php         # ajoute une dépendance PHP
+make test                                # tous les tests
+make ci                                  # lint + tests, comme la CI
+```
+
+**`make` sous Windows** : il n'est pas installé par défaut. Deux options :
+- travailler dans **WSL** (recommandé, voir plus haut) : `sudo apt install make` ;
+- ou l'installer pour Git Bash : `winget install ezwinports.make`, puis lancer les commandes depuis **Git Bash** (pas PowerShell).
+
+Sans `make`, toutes les commandes restent utilisables telles quelles (section suivante).
+
 ## Commandes utiles
 
 Toutes les commandes PHP s'exécutent **dans le conteneur** :
