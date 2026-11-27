@@ -14,8 +14,12 @@ ENV COMPOSER_ALLOW_SUPERUSER=1 \
 
 WORKDIR /app
 
+# Le script est copié DANS l'image puis « réparé », quel que soit l'état du fichier sur le poste :
+# - fins de ligne Windows (CRLF) retirées : sinon « exec docker-entrypoint: no such file or directory »
+# - droit d'exécution remis : il se perd avec un ZIP, une clé USB, un partage Windows...
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint
-RUN chmod +x /usr/local/bin/docker-entrypoint
+RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint \
+    && chmod +x /usr/local/bin/docker-entrypoint
 
 EXPOSE 8000
 ENTRYPOINT ["docker-entrypoint"]

@@ -36,7 +36,7 @@ dépendances, clés JWT, attente de la base, migrations, files RabbitMQ, donnée
 
 - Activez le backend **WSL 2** dans Docker Desktop.
 - Pour de meilleures performances, clonez le dépôt **dans WSL** (`\\wsl$\Ubuntu\home\...`) plutôt que dans `C:\`.
-- Le fichier `.gitattributes` force les fins de ligne LF, indispensables aux scripts exécutés dans les conteneurs. Si vous voyez `\r` dans une erreur, vérifiez que votre éditeur n'a pas reconverti `api/docker-entrypoint.sh` en CRLF.
+- Fins de ligne et droits d'exécution : l'image Docker répare elle-même `docker-entrypoint.sh`, et `.gitattributes` force les fins de ligne LF. Récupérez quand même le projet avec **`git clone`** plutôt qu'en ZIP : un ZIP ne permet pas de récupérer les mises à jour (`git pull`) ni de pousser votre travail.
 
 ### macOS : base de données capricieuse ? Branche `sqlite`
 
@@ -183,7 +183,9 @@ La CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) lance trois jobs à
 | Symptôme | Piste |
 |---|---|
 | `api` reste « starting » longtemps | Premier `composer install` en cours : `docker compose logs -f api` |
-| `exec docker-entrypoint: no such file` ou `\r` dans les logs | Fins de ligne Windows : voir la section Windows plus haut |
+| `exec docker-entrypoint: no such file` | Image construite avant la correction des fins de ligne : `docker compose build --no-cache api`, puis `docker compose up` |
+| `\r: command not found` dans un script lancé à la main | Fichier converti en CRLF par l'éditeur ou par Git : `git config --global core.autocrlf input`, puis re-cloner |
+| `Permission denied` sur `./bin/console` | Utilisez `php bin/console ...` (c'est ce que font le Makefile et Docker) |
 | La page Angular ne se recharge pas | La détection de changements par polling peut prendre 2 s. Sinon, `docker compose restart front` |
 | Les mails n'arrivent pas | `docker compose logs worker` et http://localhost:15672 (file `messages`) |
 | Postgres redémarre en boucle (Mac) | Branche `sqlite`, voir plus haut |
