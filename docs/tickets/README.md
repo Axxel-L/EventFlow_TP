@@ -14,9 +14,9 @@
 
 - [ ] `docker compose up` fonctionne, vous vous connectez sur http://localhost:4200 et voyez 3 événements.
 - [ ] Dans Swagger UI (http://localhost:8000/api/docs), vous obtenez un token puis créez un événement avec le compte admin.
-- [ ] `app:mail:test` : le mail arrive dans Mailpit. Recommencez avec le worker arrêté (`docker compose stop worker`) : où est le mail ? Que se passe-t-il au redémarrage du worker ?
+- [ ] `app:mail:test (make mail-test)`: le mail arrive dans Mailpit. Recommencez avec le worker arrêté (`docker compose stop worker`) : où est le mail ? Que se passe-t-il au redémarrage du worker ?
 - [ ] Vous poussez le dépôt sur GitHub et la CI est verte.
-- [ ] Chaque membre de l'équipe sait expliquer le trajet d'une requête : navigateur → proxy Angular → firewall JWT → API Platform → Doctrine.
+- [ ] Vous savez expliquer le trajet d'une requête : navigateur → proxy Angular → firewall JWT → API Platform → Doctrine.
 
 ## Définition de « terminé » (valable pour chaque ticket)
 
@@ -34,4 +34,4 @@ Un ticket est terminé quand :
 - Démo de bout en bout depuis un clone propre.
 - Robustesse des intégrations : on coupera un service pendant la démo.
 - Qualité du pipeline CI.
-- Oral individuel court : **chaque membre** doit pouvoir expliquer en détail **une** intégration, au choix de l'enseignant.
+- Oral court : vous devez pouvoir expliquer en détail **une** intégration, au choix de l'enseignant.

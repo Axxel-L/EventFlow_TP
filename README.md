@@ -49,7 +49,7 @@ docker compose up
 ```
 
 Sur cette branche, la base est un simple fichier SQLite géré par l'API : il n'y a plus de service `database`. Tout le reste est identique (RabbitMQ, Mailpit, front, CI).
-⚠️ **Toute l'équipe doit travailler sur la même branche** : les migrations Doctrine ne sont pas compatibles entre PostgreSQL et SQLite.
+⚠️ **Choisissez une branche et restez-y** : les migrations Doctrine ne sont pas compatibles entre PostgreSQL et SQLite. Pour changer de branche, repartez de zéro avec `docker compose down -v`.
 
 ### Ports déjà utilisés ?
 
