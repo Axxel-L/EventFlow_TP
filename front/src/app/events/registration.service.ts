@@ -34,4 +34,10 @@ export class RegistrationService {
   cancel(eventId: number): Observable<void> {
     return this.http.delete<void>(`/api/events/${eventId}/registrations`);
   }
+
+  downloadTicket(registrationId: number): Observable<Blob> {
+    return this.http.get(`/api/me/registrations/${registrationId}/ticket`, {
+      responseType: 'blob',
+    });
+  }
 }

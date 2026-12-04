@@ -5,6 +5,7 @@ namespace App\Tests\Api;
 use App\Entity\Event;
 use App\Entity\Registration;
 use App\Entity\StripeWebhookEvent;
+use App\Entity\Ticket;
 use App\Service\RegistrationService;
 use Stripe\WebhookSignature;
 
@@ -118,6 +119,7 @@ final class StripeWebhookTest extends ApiTestCase
         $this->em->refresh($registration);
         $this->assertSame(Registration::STATUS_CONFIRMED, $registration->getStatus());
         $this->assertNotNull($registration->getPaidAt());
+        $this->assertNotNull($this->em->getRepository(Ticket::class)->findOneBy(['registration' => $registration]));
         $this->assertCount(1, $this->em->getRepository(StripeWebhookEvent::class)->findAll());
 
         $client->request('POST', '/api/webhooks/stripe', [
