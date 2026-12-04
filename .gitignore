@@ -1,4 +1,8 @@
 /.env
+.context/
+repomix-output.xml
+__pycache__/
+*.pyc
 .DS_Store
 Thumbs.db
 .idea/

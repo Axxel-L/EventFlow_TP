@@ -1,0 +1,7 @@
+id: php-api-resource
+language: Php
+severity: info
+message: API Platform resource; check operations, security and serialization groups.
+rule:
+  kind: attribute
+  regex: 'ApiResource'

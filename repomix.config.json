@@ -1,0 +1,71 @@
+{
+  "$schema": "https://repomix.com/schemas/latest/schema.json",
+  "output": {
+    "filePath": ".context/repomix.xml",
+    "style": "xml",
+    "fileSummary": true,
+    "directoryStructure": true,
+    "files": true,
+    "removeComments": false,
+    "removeEmptyLines": true,
+    "compress": false,
+    "topFilesLength": 15,
+    "showLineNumbers": false,
+    "truncateBase64": true
+  },
+  "include": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    "README.md",
+    "Makefile",
+    "compose.yaml",
+    ".github/workflows/*.yml",
+    "docs/**/*.md",
+    "api/src/**/*.php",
+    "api/config/*.php",
+    "api/config/**/*.yaml",
+    "api/migrations/**/*.php",
+    "api/templates/**/*.twig",
+    "api/tests/**/*.php",
+    "api/composer.json",
+    "api/Dockerfile",
+    "api/docker-entrypoint.sh",
+    "api/phpunit.dist.xml",
+    "front/src/**/*.ts",
+    "front/src/**/*.html",
+    "front/src/**/*.css",
+    "front/angular.json",
+    "front/package.json",
+    "front/proxy.conf.js",
+    "front/tsconfig*.json"
+  ],
+  "ignore": {
+    "useGitignore": true,
+    "useDotIgnore": true,
+    "useDefaultPatterns": true,
+    "customPatterns": [
+      "api/config/reference.php",
+      "api/config/jwt/**",
+      "api/public/bundles/**",
+      "repomix-output.xml",
+      "api/vendor/**",
+      "api/var/**",
+      "front/node_modules/**",
+      "front/.angular/**",
+      "front/dist/**",
+      "**/*.lock",
+      "**/package-lock.json",
+      "**/composer.lock",
+      "**/.env",
+      "**/.env.*",
+      "**/*.pem",
+      "**/*.key"
+    ]
+  },
+  "security": {
+    "enableSecurityCheck": true
+  },
+  "tokenCount": {
+    "encoding": "o200k_base"
+  }
+}

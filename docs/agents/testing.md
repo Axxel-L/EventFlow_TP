@@ -1,0 +1,53 @@
+# Tests et CI
+
+## API : PHPUnit
+
+- Commande : `make test-api` (ou `docker compose exec api php bin/phpunit`).
+- Les tests d'API héritent de `App\Tests\Api\ApiTestCase`.
+- La base de test est SQLite (`api/var/test.db`) et le schéma est recréé avant chaque test.
+- Helpers disponibles :
+  - `createUser('alice@eventflow.test', 'password', ['ROLE_ADMIN'])`
+  - `createAuthenticatedClient('alice@eventflow.test')` : passe par le vrai `POST /api/login`.
+- Exemple à imiter : `api/tests/Api/EventTest.php`.
+- Les assertions portent sur le comportement HTTP/JSON, pas sur les détails d'implémentation.
+
+Exemple de test de règle métier :
+
+```php
+$client = $this->createAuthenticatedClient('alice@eventflow.test');
+$client->request('POST', '/api/events/1/registrations');
+$this->assertResponseStatusCodeSame(409);
+$this->assertJsonContains(['detail' => 'Événement complet']);
+```
+
+## Asynchrone en test
+
+- Dans l'environnement `test`, `async` et `failed` sont `in-memory://` (voir `api/config/packages/messenger.yaml`).
+- Pour vérifier qu'un message est déposé, utiliser le transport de test de Symfony Messenger, pas le worker réel.
+- Pour un handler, tester directement son exécution : PDF non vide, mail avec pièce jointe, idempotence.
+- Ne jamais dépendre de RabbitMQ, Mailpit ou d'Internet dans un test PHPUnit.
+
+## Front : Vitest
+
+- Commande : `make test-front` (ou `docker compose exec front npm test -- --watch=false`).
+- Lint : `make lint` (ESLint + Prettier pour le front, php-cs-fixer + config Symfony côté API).
+- Build de production : `docker compose exec front npm run build`.
+- Les tests simulent les appels HTTP ; ne pas dépendre de l'API locale.
+
+## CI
+
+`.github/workflows/ci.yml` lance trois jobs :
+
+1. `api` : style PHP, `lint:yaml`, `lint:container`, `doctrine:schema:validate`, PHPUnit.
+2. `front` : ESLint/Prettier, Vitest, build Angular.
+3. `smoke` : `docker compose up` sur un runner vierge, login, liste des événements, front, mail via RabbitMQ.
+
+Le job `smoke` est la démo finale : s'il est vert, le projet démarre depuis un clone propre.
+
+## Pièges
+
+- Les tests PHPUnit utilisent SQLite, pas PostgreSQL : éviter les requêtes spécifiques à Postgres dans les tests.
+- `messenger.yaml` bascule les transports en mémoire en `test` : ne pas tester le worker réel.
+- Les clés JWT de test sont générées par `lexik:jwt:generate-keypair --skip-if-exists` dans la CI.
+- Un handler modifié n'est pas rechargé par le worker : `docker compose restart worker`.
+- Une migration non commitée peut passer en local et casser le clone propre/`smoke`.
