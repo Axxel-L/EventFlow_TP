@@ -9,7 +9,7 @@
 	sf entity migration migrate seed require \
 	component service ng npm-install \
 	test test-api test-front lint fix ci \
-	mail-test worker-restart failed failed-retry stripe vendor perms
+	mail-test worker-restart failed failed-retry stripe vendor perms agent-context
 
 DC   = docker compose
 API  = $(DC) exec api
@@ -142,6 +142,9 @@ stripe: ## Démarre la Stripe CLI (ticket 2, nécessite STRIPE_API_KEY dans .env
 
 vendor: ## Copie vendor/ en local pour l'autocomplétion de l'IDE
 	$(DC) cp api:/app/vendor ./api/
+
+agent-context: ## Génère l'archive repomix et la carte de contexte (tokens)
+	./scripts/agent-context.sh
 
 perms: ## Linux/WSL : rend les fichiers générés par les conteneurs à votre utilisateur
 	sudo chown -R $$(id -u):$$(id -g) api front

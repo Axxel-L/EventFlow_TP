@@ -1,0 +1,7 @@
+id: php-message-handler
+language: Php
+severity: info
+message: Messenger handler; keep it idempotent and restart the worker after changes.
+rule:
+  kind: attribute
+  regex: 'AsMessageHandler'
