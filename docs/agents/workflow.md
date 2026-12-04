@@ -61,5 +61,7 @@ Détails et dépannage : `docs/kiri.md`.
 ## Règles de commit
 
 - Un commit doit raconter une étape cohérente (entité + migration, ou test + correction).
+- Format : `<type>: <titre en français>` puis une courte explication du pourquoi et de ce qui reste à faire.
+- Types : `core:`, `feat:`, `fix:`, `docs:`, `test:`, `chore:` (voir `AGENTS.md`).
 - Ne pas commiter `vendor/`, `node_modules/`, `var/`, les clés JWT, les `.env` locaux ni `.context/`.
 - Ne pas modifier `compose.yaml` sans raison : la stack doit rester reproductible.

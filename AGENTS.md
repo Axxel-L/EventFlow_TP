@@ -15,11 +15,42 @@ Billetterie associative (TP) : API Symfony 7.4 + API Platform 5, front Angular 2
 ## Commandes utiles
 
 - `make up` / `make down` / `make reset` — stack complète.
+- `bun run up` / `bun run down` / `bun run reset` — mêmes commandes via le `package.json` racine.
 - `make test` / `make test-api` / `make test-front` — tests.
 - `make lint` / `make ci` — qualité et vérifications locales.
 - `make sf c="debug:router"` / `make entity n=Registration` / `make migration && make migrate`.
 - `make logs s=worker` / `make mail-test` / `make failed`.
 - `docker context use kiri` — les commandes `docker compose` restent inchangées.
+
+## Commits
+
+Un commit raconte une étape cohérente. Format :
+
+```text
+<type>: <titre en français>
+
+<explication courte : pourquoi ce changement, ce qu'il apporte, ce qui reste à faire>
+```
+
+Types autorisés :
+
+- `core:` socle technique, configuration, entité/domaine partagé, outillage.
+- `feat:` nouvelle fonctionnalité visible (API ou front).
+- `fix:` correction de bug ou de règle métier.
+- `docs:` documentation, `AGENTS.md`, tickets.
+- `test:` ajout ou correction de tests seuls.
+- `chore:` maintenance (dépendances, scripts, CI) sans impact fonctionnel.
+
+Exemple :
+
+```text
+feat: inscription avec gestion de la jauge
+
+Ajoute Registration, le compteur de places restantes, l'inscription/annulation
+et les tests PHPUnit associés.
+```
+
+Un commit par étape, message en français, jamais de secret ni de fichier généré (`vendor/`, `node_modules/`, `var/`).
 
 ## Règles non négociables
 

@@ -37,8 +37,12 @@ Conséquences à connaître :
 
 | Chemin | Rôle |
 |---|---|
-| `api/src/Entity/Event.php` | Entité métier, capacité, opérations API Platform et `security`. |
+| `api/src/Entity/Event.php` | Entité métier, capacité, places restantes, opérations API Platform et `security`. |
+| `api/src/Entity/Registration.php` | Inscription utilisateur/événement, unicité `(user, event)`, statut prévu pour le paiement. |
 | `api/src/Entity/User.php` | Utilisateur JWT, non exposé par API Platform. |
+| `api/src/Service/RegistrationService.php` | Règles d'inscription/annulation, transaction, verrou pessimiste et jauge. |
+| `api/src/State/` | Processors API Platform pour l'inscription et l'annulation. |
+| `api/src/Doctrine/CurrentUserRegistrationExtension.php` | Filtre `/api/me/registrations` sur l'utilisateur courant. |
 | `api/src/Command/SeedCommand.php` | Données de démo idempotentes (`app:seed`). |
 | `api/src/Command/MailTestCommand.php` | Test de la chaîne mail asynchrone (`app:mail:test`). |
 | `api/src/Controller/HealthController.php` | `/health`, à enrichir pour la robustesse. |
@@ -56,9 +60,9 @@ Conséquences à connaître :
 
 ## Domaine actuel
 
-- `Event` : `title`, `description`, `startsAt`, `location`, `capacity`.
+- `Event` : `title`, `description`, `startsAt`, `location`, `capacity`, `remainingPlaces` (compteur maintenu dans la même transaction que l'inscription).
+- `Registration` : `user`, `event`, `status` (`confirmed`, `pending_payment` prévu pour le ticket 2), `createdAt` ; unicité `(user, event)` en base.
 - `User` : `email`, `roles`, `password`, non exposé dans l'API.
-- Aucune entité `Registration` : elle est à créer au ticket 1, avec le statut prévu pour le paiement du ticket 2.
 
 ## Où intervenir
 
