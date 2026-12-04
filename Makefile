@@ -101,7 +101,7 @@ npm-install: ## Ajoute une dépendance front : make npm-install p=qrcode
 test: test-api test-front ## Lance tous les tests
 
 test-api: ## Tests PHPUnit
-	$(API) php bin/phpunit
+	$(DC) exec -e DATABASE_URL="sqlite:///%kernel.project_dir%/var/test.db" api php bin/phpunit
 
 test-front: ## Tests Angular (Vitest)
 	$(NODE) npm test -- --watch=false
