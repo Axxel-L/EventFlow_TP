@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { Icon } from '../shared/icon';
 import { Reveal } from '../shared/reveal';
@@ -70,6 +71,25 @@ type EventFilter = 'all' | 'available' | 'registered';
           {{ visibleEvents().length === 1 ? 'résultat' : 'résultats' }}
         </p>
       </div>
+
+      @if (paymentNotice(); as notice) {
+        <div
+          class="mt-6 flex items-start gap-3 rounded-2xl border px-4 py-3 text-[13px] font-medium"
+          [class.border-emerald-200]="notice.tone === 'success'"
+          [class.bg-emerald-50]="notice.tone === 'success'"
+          [class.text-emerald-800]="notice.tone === 'success'"
+          [class.border-amber-200]="notice.tone === 'cancel'"
+          [class.bg-amber-50]="notice.tone === 'cancel'"
+          [class.text-amber-800]="notice.tone === 'cancel'"
+          role="status"
+        >
+          <app-icon
+            [name]="notice.tone === 'success' ? 'check-circle' : 'information-circle'"
+            class="mt-0.5 size-4 flex-none"
+          />
+          <p>{{ notice.text }}</p>
+        </div>
+      }
 
       @if (error()) {
         <div
@@ -180,7 +200,14 @@ type EventFilter = 'all' | 'available' | 'registered';
                       Complet
                     </span>
                   }
-                  @if (isRegistered(event.id)) {
+                  @if (isPending(event.id)) {
+                    <span
+                      class="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm"
+                    >
+                      <app-icon name="clock" class="size-3" />
+                      En attente
+                    </span>
+                  } @else if (isRegistered(event.id)) {
                     <span
                       class="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm"
                     >
@@ -206,6 +233,19 @@ type EventFilter = 'all' | 'available' | 'registered';
                 <p class="mt-1.5 flex items-center gap-1.5 text-[13px] text-muted">
                   <app-icon name="map-pin" class="size-4" />
                   {{ event.location }}
+                </p>
+
+                <p class="mt-1.5 flex items-center gap-1.5 text-[13px]">
+                  <app-icon
+                    name="ticket"
+                    class="size-4"
+                    [class.text-indigo-500]="event.priceCents > 0"
+                  />
+                  @if (event.priceCents > 0) {
+                    <span class="font-semibold text-indigo-600">{{ priceLabel(event) }}</span>
+                  } @else {
+                    <span class="text-muted">Entrée gratuite</span>
+                  }
                 </p>
 
                 @if (event.description) {
@@ -256,10 +296,16 @@ type EventFilter = 'all' | 'available' | 'registered';
 export class EventList {
   private readonly eventService = inject(EventService);
   private readonly registrationService = inject(RegistrationService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly euro = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
 
   protected readonly skeletons = [1, 2, 3, 4, 5, 6];
   protected readonly events = signal<EventItem[] | null>(null);
   protected readonly registeredEventIds = signal<ReadonlySet<number>>(new Set());
+  protected readonly pendingEventIds = signal<ReadonlySet<number>>(new Set());
+  protected readonly paymentNotice = signal<{ tone: 'success' | 'cancel'; text: string } | null>(
+    null,
+  );
   protected readonly error = signal<string | null>(null);
   protected readonly actionError = signal<string | null>(null);
   protected readonly pendingEventId = signal<number | null>(null);
@@ -287,11 +333,16 @@ export class EventList {
   });
 
   constructor() {
+    this.readPaymentReturn();
     this.reload();
   }
 
   protected isRegistered(eventId: number): boolean {
     return this.registeredEventIds().has(eventId);
+  }
+
+  protected isPending(eventId: number): boolean {
+    return this.pendingEventIds().has(eventId);
   }
 
   protected onFilterChange(event: Event): void {
@@ -302,7 +353,7 @@ export class EventList {
   }
 
   protected toggle(event: EventItem): void {
-    if (this.isRegistered(event.id)) {
+    if (this.isRegistered(event.id) && !this.isPending(event.id)) {
       this.cancel(event);
     } else {
       this.register(event);
@@ -318,10 +369,20 @@ export class EventList {
 
   protected actionLabel(event: EventItem): string {
     const pending = this.pendingEventId() === event.id;
+    if (this.isPending(event.id)) {
+      return pending ? 'Ouverture…' : 'Reprendre le paiement';
+    }
     if (this.isRegistered(event.id)) {
       return pending ? 'Annulation…' : 'Annuler mon inscription';
     }
-    return pending ? 'Inscription…' : "S'inscrire";
+    if (pending) {
+      return event.priceCents > 0 ? 'Redirection…' : 'Inscription…';
+    }
+    return event.priceCents > 0 ? `Payer ${this.priceLabel(event)}` : "S'inscrire";
+  }
+
+  protected priceLabel(event: EventItem): string {
+    return this.euro.format(event.priceCents / 100);
   }
 
   protected placesLabel(event: EventItem): string {
@@ -370,10 +431,34 @@ export class EventList {
         this.registeredEventIds.set(
           new Set(registrations.map((registration) => registration.eventId)),
         );
+        this.pendingEventIds.set(
+          new Set(
+            registrations
+              .filter((registration) => registration.status === 'pending_payment')
+              .map((registration) => registration.eventId),
+          ),
+        );
       },
       error: () =>
         this.error.set("Impossible de charger les événements. L'API est-elle démarrée ?"),
     });
+  }
+
+  private readPaymentReturn(): void {
+    const payment = this.route.snapshot.queryParamMap.get('payment');
+
+    if (payment === 'success') {
+      this.paymentNotice.set({
+        tone: 'success',
+        text: 'Paiement reçu. La confirmation de Stripe arrive, la liste va se mettre à jour.',
+      });
+      window.setTimeout(() => this.reload(), 2000);
+    } else if (payment === 'cancelled') {
+      this.paymentNotice.set({
+        tone: 'cancel',
+        text: 'Paiement annulé. Votre place reste réservée 30 minutes, vous pouvez réessayer.',
+      });
+    }
   }
 
   private hue(event: EventItem): number {
@@ -385,8 +470,16 @@ export class EventList {
     this.actionError.set(null);
 
     this.registrationService.register(event.id).subscribe({
-      next: () => {
+      next: (registration) => {
         this.pendingEventId.set(null);
+        if (event.priceCents > 0) {
+          if (registration.checkoutUrl) {
+            window.location.assign(registration.checkoutUrl);
+            return;
+          }
+          this.actionError.set("Le paiement n'a pas pu être lancé. Réessayez dans un instant.");
+          return;
+        }
         this.registeredEventIds.update((ids) => new Set([...ids, event.id]));
         this.events.update(
           (events) =>
@@ -412,6 +505,11 @@ export class EventList {
       next: () => {
         this.pendingEventId.set(null);
         this.registeredEventIds.update((ids) => {
+          const next = new Set(ids);
+          next.delete(event.id);
+          return next;
+        });
+        this.pendingEventIds.update((ids) => {
           const next = new Set(ids);
           next.delete(event.id);
           return next;
