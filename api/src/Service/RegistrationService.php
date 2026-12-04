@@ -32,7 +32,13 @@ final class RegistrationService
                 if (null !== $startsAt && $startsAt <= new \DateTimeImmutable()) {
                     throw new BadRequestHttpException('Cet événement est passé.');
                 }
-                if (null !== $this->registrations->findOneForUserAndEvent($user, $event)) {
+
+                $existing = $this->registrations->findOneForUserAndEvent($user, $event);
+                if (null !== $existing) {
+                    if ($existing->isPendingPayment() && $event->getPriceCents() > 0) {
+                        return $existing;
+                    }
+
                     throw new ConflictHttpException('Vous êtes déjà inscrit à cet événement.');
                 }
                 if ($event->getRemainingPlaces() <= 0) {
@@ -40,6 +46,11 @@ final class RegistrationService
                 }
 
                 $registration = (new Registration())->setUser($user)->setEvent($event);
+                if ($event->getPriceCents() > 0) {
+                    $registration
+                        ->setStatus(Registration::STATUS_PENDING_PAYMENT)
+                        ->setExpiresAt(new \DateTimeImmutable('+30 minutes'));
+                }
                 $event->decrementRemainingPlaces();
                 $this->em->persist($registration);
                 $this->em->flush();
@@ -65,6 +76,40 @@ final class RegistrationService
             $event->incrementRemainingPlaces();
             $this->em->flush();
         });
+    }
+
+    public function expirePending(): int
+    {
+        $expired = $this->registrations->findExpiredPending(new \DateTimeImmutable());
+        $count = 0;
+
+        foreach ($expired as $candidate) {
+            $released = $this->em->wrapInTransaction(function () use ($candidate): bool {
+                $registration = $this->em->find(Registration::class, $candidate->getId(), $this->lockMode());
+
+                if (null === $registration || !$registration->isPendingPayment()) {
+                    return false;
+                }
+
+                $expiresAt = $registration->getExpiresAt();
+                if (null === $expiresAt || $expiresAt >= new \DateTimeImmutable()) {
+                    return false;
+                }
+
+                $event = $this->em->find(Event::class, (int) $registration->getEvent()?->getId(), $this->lockMode());
+                $this->em->remove($registration);
+                $event?->incrementRemainingPlaces();
+                $this->em->flush();
+
+                return true;
+            });
+
+            if ($released) {
+                ++$count;
+            }
+        }
+
+        return $count;
     }
 
     private function findEvent(int $eventId): Event

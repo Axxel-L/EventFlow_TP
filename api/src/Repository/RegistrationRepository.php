@@ -22,4 +22,19 @@ class RegistrationRepository extends ServiceEntityRepository
     {
         return $this->findOneBy(['user' => $user, 'event' => $event]);
     }
+
+    /**
+     * @return list<Registration>
+     */
+    public function findExpiredPending(\DateTimeImmutable $now): array
+    {
+        return $this->createQueryBuilder('registration')
+            ->andWhere('registration.status = :status')
+            ->andWhere('registration.expiresAt IS NOT NULL')
+            ->andWhere('registration.expiresAt < :now')
+            ->setParameter('status', Registration::STATUS_PENDING_PAYMENT)
+            ->setParameter('now', $now)
+            ->getQuery()
+            ->getResult();
+    }
 }
