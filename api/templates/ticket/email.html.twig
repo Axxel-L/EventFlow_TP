@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+</head>
+<body style="font-family: Arial, sans-serif; color: #1f2937; line-height: 1.6;">
+    <h1 style="color: #4f46e5; font-size: 22px;">Votre billet EventFlow</h1>
+
+    <p>Bonjour,</p>
+    <p>
+        Votre inscription à <strong>{{ event.title }}</strong> est confirmée.
+        Vous trouverez votre billet en pièce jointe.
+    </p>
+
+    <p>
+        <strong>Date :</strong> {{ event.startsAt|date('d/m/Y à H:i') }}<br>
+        <strong>Lieu :</strong> {{ event.location }}<br>
+        <strong>Billet :</strong> {{ ticket.uuid }}
+    </p>
+
+    <p>Présentez ce billet, avec son QR code, à l'entrée de l'événement.</p>
+
+    <p style="color: #6b7280; font-size: 12px;">EventFlow · Billetterie associative</p>
+</body>
+</html>

@@ -283,6 +283,17 @@ type EventFilter = 'all' | 'available' | 'registered';
                       />
                       <span>{{ actionLabel(event) }}</span>
                     </lg-button>
+
+                    @if (isConfirmed(event.id)) {
+                      <button
+                        type="button"
+                        (click)="downloadTicket(event)"
+                        class="mt-2 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-black/10 bg-white/70 px-4 text-[13px] font-semibold text-ink-soft transition duration-150 hover:bg-white motion-safe:active:scale-[0.97]"
+                      >
+                        <app-icon name="ticket" class="size-4 text-indigo-500" />
+                        Télécharger mon billet
+                      </button>
+                    }
                   </div>
                 </div>
               </div>
@@ -303,6 +314,7 @@ export class EventList {
   protected readonly events = signal<EventItem[] | null>(null);
   protected readonly registeredEventIds = signal<ReadonlySet<number>>(new Set());
   protected readonly pendingEventIds = signal<ReadonlySet<number>>(new Set());
+  protected readonly registrationIds = signal<ReadonlyMap<number, number>>(new Map());
   protected readonly paymentNotice = signal<{ tone: 'success' | 'cancel'; text: string } | null>(
     null,
   );
@@ -343,6 +355,32 @@ export class EventList {
 
   protected isPending(eventId: number): boolean {
     return this.pendingEventIds().has(eventId);
+  }
+
+  protected isConfirmed(eventId: number): boolean {
+    return this.isRegistered(eventId) && !this.isPending(eventId);
+  }
+
+  protected downloadTicket(event: EventItem): void {
+    const registrationId = this.registrationIds().get(event.id);
+
+    if (registrationId === undefined) {
+      this.actionError.set('Billet introuvable pour cette inscription.');
+      return;
+    }
+
+    this.actionError.set(null);
+    this.registrationService.downloadTicket(registrationId).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'billet-eventflow.pdf';
+        link.click();
+        URL.revokeObjectURL(url);
+      },
+      error: () => this.actionError.set('Le téléchargement du billet a échoué.'),
+    });
   }
 
   protected onFilterChange(event: Event): void {
@@ -438,6 +476,9 @@ export class EventList {
               .map((registration) => registration.eventId),
           ),
         );
+        this.registrationIds.set(
+          new Map(registrations.map((registration) => [registration.eventId, registration.id])),
+        );
       },
       error: () =>
         this.error.set("Impossible de charger les événements. L'API est-elle démarrée ?"),
@@ -481,6 +522,7 @@ export class EventList {
           return;
         }
         this.registeredEventIds.update((ids) => new Set([...ids, event.id]));
+        this.registrationIds.update((ids) => new Map(ids).set(event.id, registration.id));
         this.events.update(
           (events) =>
             events?.map((item) =>
@@ -511,6 +553,11 @@ export class EventList {
         });
         this.pendingEventIds.update((ids) => {
           const next = new Set(ids);
+          next.delete(event.id);
+          return next;
+        });
+        this.registrationIds.update((ids) => {
+          const next = new Map(ids);
           next.delete(event.id);
           return next;
         });
