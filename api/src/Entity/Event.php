@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
@@ -11,6 +12,7 @@ use ApiPlatform\Metadata\Post;
 use App\Repository\EventRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -33,28 +35,41 @@ class Event
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['registration:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 255)]
+    #[Groups(['registration:read'])]
     private string $title = '';
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Groups(['registration:read'])]
     private ?string $description = null;
 
     #[ORM\Column]
     #[Assert\NotNull]
+    #[Groups(['registration:read'])]
     private ?\DateTimeImmutable $startsAt = null;
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank]
+    #[Groups(['registration:read'])]
     private string $location = '';
 
     /** Nombre maximum de participants (la « jauge »). */
     #[ORM\Column]
     #[Assert\Positive]
+    #[Groups(['registration:read'])]
     private int $capacity = 50;
+
+    /** Places restantes, maintenues à jour dans la même transaction que l'inscription. */
+    #[ORM\Column]
+    #[Assert\PositiveOrZero]
+    #[Groups(['registration:read'])]
+    #[ApiProperty(writable: false)]
+    private int $remainingPlaces = 50;
 
     public function getId(): ?int
     {
@@ -116,7 +131,31 @@ class Event
 
     public function setCapacity(int $capacity): static
     {
+        $this->remainingPlaces = max(0, $this->remainingPlaces + $capacity - $this->capacity);
         $this->capacity = $capacity;
+
+        return $this;
+    }
+
+    public function getRemainingPlaces(): int
+    {
+        return $this->remainingPlaces;
+    }
+
+    public function decrementRemainingPlaces(): static
+    {
+        if ($this->remainingPlaces > 0) {
+            --$this->remainingPlaces;
+        }
+
+        return $this;
+    }
+
+    public function incrementRemainingPlaces(): static
+    {
+        if ($this->remainingPlaces < $this->capacity) {
+            ++$this->remainingPlaces;
+        }
 
         return $this;
     }
