@@ -91,3 +91,22 @@ button:disabled {
 .error {
   color: #b42318;
 }
+
+.badge {
+  display: inline-block;
+  margin: 0 0 0.75rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.badge.full {
+  background: #fde8e8;
+  color: #b42318;
+}
+
+.badge.registered {
+  background: #e7f6ec;
+  color: #1a7f37;
+}
