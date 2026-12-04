@@ -82,10 +82,10 @@ final class RegistrationService
      * SQLite ne supporte pas SELECT ... FOR UPDATE : ses écritures sont déjà
      * sérialisées, la transaction suffit à protéger la jauge.
      */
-    private function lockMode(): ?LockMode
+    private function lockMode(): LockMode
     {
         return $this->em->getConnection()->getDatabasePlatform() instanceof SQLitePlatform
-            ? null
+            ? LockMode::NONE
             : LockMode::PESSIMISTIC_WRITE;
     }
 }
