@@ -1,0 +1,7 @@
+id: php-doctrine-entity
+language: Php
+severity: info
+message: Doctrine entity; schema changes require a committed migration.
+rule:
+  kind: attribute
+  regex: 'ORM\\Entity'

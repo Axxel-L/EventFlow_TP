@@ -1,0 +1,6 @@
+id: php-wrap-in-transaction
+language: Php
+severity: info
+message: Doctrine transaction boundary; verify locking and rollback behavior.
+rule:
+  pattern: $EM->wrapInTransaction($$$ARGS)
