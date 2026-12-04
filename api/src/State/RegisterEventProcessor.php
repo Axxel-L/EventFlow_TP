@@ -47,6 +47,14 @@ final class RegisterEventProcessor implements ProcessorInterface
         } catch (\RuntimeException $exception) {
             $this->logger->warning('Création de session Stripe impossible.', ['exception' => $exception]);
 
+            if (null === $registration->getStripeCheckoutSessionId()) {
+                try {
+                    $this->registrations->cancel((int) $uriVariables['eventId'], $user);
+                } catch (\Throwable $cleanupException) {
+                    $this->logger->error('Nettoyage de l’inscription en attente impossible.', ['exception' => $cleanupException]);
+                }
+            }
+
             throw new ServiceUnavailableHttpException(null, 'Le paiement est momentanément indisponible. Vous pouvez réessayer dans quelques instants.');
         }
 
