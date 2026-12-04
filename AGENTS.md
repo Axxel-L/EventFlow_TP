@@ -29,5 +29,7 @@ Billetterie associative (TP) : API Symfony 7.4 + API Platform 5, front Angular 2
 - Toute modification de schéma Doctrine doit être accompagnée d'une migration commitée.
 - Les règles métier vont dans les State Processors/services/entités, pas dans les contrôleurs ; les erreurs métier sont des 4xx explicites.
 - PDF, mails et autres traitements longs passent par Messenger/RabbitMQ, jamais dans la requête HTTP.
+- Le code doit être optimisé, fluide, compact et surtout sécurisé.
+- Pas de commentaires dans les fichiers, sauf la documentation humaine/IA : docblocks `@param`, `@return`, `@throws`, etc.
 - Ne pas lire `api/config/reference.php` (généré, ~28k tokens), `vendor/`, `node_modules/`, les fichiers `.lock` ni les `.env`.
 - Chercher avec `rg`, `ast-grep` ou `python3 tools/context_map.py` avant de lire un fichier entier.
