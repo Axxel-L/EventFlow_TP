@@ -8,8 +8,9 @@
 - Helpers disponibles :
   - `createUser('alice@eventflow.test', 'password', ['ROLE_ADMIN'])`
   - `createAuthenticatedClient('alice@eventflow.test')` : passe par le vrai `POST /api/login`.
-- Exemple à imiter : `api/tests/Api/EventTest.php`.
+- Exemples à imiter : `api/tests/Api/EventTest.php` et `api/tests/Api/RegistrationTest.php`.
 - Les assertions portent sur le comportement HTTP/JSON, pas sur les détails d'implémentation.
+- Démonstration de concurrence : `scripts/concurrency-check.sh` (N inscriptions parallèles sur une jauge 3 → exactement 3 réussites).
 
 Exemple de test de règle métier :
 
