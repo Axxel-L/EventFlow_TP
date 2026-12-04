@@ -20,6 +20,8 @@ Comptes de démo : `user@eventflow.test` et `admin@eventflow.test`, mot de passe
 
 Prérequis : **Git** et **Docker Desktop** (ou Docker Engine + Compose v2). Rien d'autre : ni PHP, ni Node, ni Postgres sur votre machine.
 
+> **Variante Kiri** : le moteur [Kiri](docs/kiri.md) expose une API Docker compatible et fonctionne à la place de Docker Desktop, avec les mêmes commandes `docker compose`.
+
 ```bash
 git clone <url-du-depot> eventflow
 cd eventflow
