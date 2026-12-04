@@ -3,7 +3,9 @@
 ## PHP / Symfony
 
 - PHP 8.4, Symfony 7.4, API Platform 5, Doctrine ORM 3.
-- Respecter le style existant : attributs PHP, types stricts, services injectés par constructeur, commentaires en français utiles.
+- Respecter le style existant : attributs PHP, types stricts, services injectés par constructeur.
+- Code optimisé, fluide, compact et surtout sécurisé : éviter la duplication, les requêtes N+1 et les traitements inutiles.
+- Pas de commentaires d'implémentation. Seule la documentation humaine/IA est autorisée : docblocks avec `@param`, `@return`, `@throws`, etc.
 - Formatter avec `make fix` puis vérifier avec `make lint`.
 - Les contrôleurs restent minces : les règles métier vont dans les State Processors, services ou entités.
 - Les erreurs métier sont des 4xx explicites (`400`, `403`, `404`, `409`, `422`), jamais une 500.
