@@ -1,16 +1,88 @@
-<header class="topbar">
-  <a routerLink="/events" class="brand">EventFlow</a>
-  @if (auth.isAuthenticated()) {
-    <span class="muted"
-      >{{ auth.email() }}
-      @if (auth.isAdmin()) {
-        (admin)
-      }
-    </span>
-    <button type="button" (click)="logout()">Déconnexion</button>
-  }
-</header>
+<div class="flex min-h-screen flex-col">
+  <header class="sticky top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-5">
+    <div
+      data-lg-backdrop=""
+      class="glass-chrome mx-auto flex max-w-6xl items-center gap-2 rounded-[22px] border border-white/70 bg-gradient-to-r from-white/85 via-white/70 to-indigo-50/70 px-2.5 py-2 shadow-glass backdrop-blur-2xl sm:gap-3 sm:px-3"
+    >
+      <a
+        routerLink="/events"
+        class="brand group flex items-center gap-2.5 rounded-2xl px-1.5 py-1 transition-opacity duration-150 hover:opacity-80"
+      >
+        <app-brand />
+        <span class="flex flex-col leading-none">
+          <span class="text-[15px] font-semibold tracking-[-0.01em]">EventFlow</span>
+          <span
+            class="mt-0.5 hidden text-[10px] font-medium uppercase tracking-[0.16em] text-muted sm:block"
+            >Billetterie</span
+          >
+        </span>
+      </a>
 
-<main>
-  <router-outlet />
-</main>
+      @if (auth.isAuthenticated()) {
+        <nav class="ml-2 hidden items-center md:flex" aria-label="Navigation principale">
+          <lg-navbar tone="light">
+            <a routerLink="/events" aria-current="page">Événements</a>
+            <a href="#aide">Aide</a>
+          </lg-navbar>
+        </nav>
+
+        <div class="ml-auto flex items-center gap-1.5 sm:gap-2">
+          <span
+            class="hidden items-center gap-2 rounded-full border border-white/80 bg-white/60 py-1.5 pl-2 pr-3 text-[13px] font-medium text-ink-soft shadow-sm backdrop-blur lg:flex"
+          >
+            <span
+              class="flex size-6 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-white"
+            >
+              <app-icon name="user" class="size-3.5" />
+            </span>
+            <span class="max-w-44 truncate">{{ auth.email() }}</span>
+            @if (auth.isAdmin()) {
+              <span
+                class="rounded-full bg-indigo-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-indigo-700"
+                >admin</span
+              >
+            }
+          </span>
+
+          <lg-button tone="light" (click)="logout()" aria-label="Se déconnecter">
+            <app-icon name="logout" class="size-4" />
+            <span class="hidden sm:inline">Déconnexion</span>
+          </lg-button>
+        </div>
+      } @else {
+        <a
+          routerLink="/login"
+          class="ml-auto inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-[13px] font-semibold text-white shadow-[0_8px_20px_-10px_rgb(29_29_31/0.8)] transition duration-150 hover:bg-ink-soft motion-safe:active:scale-[0.97]"
+        >
+          Connexion
+          <app-icon name="arrow-right" class="size-3.5" />
+        </a>
+      }
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <router-outlet />
+  </main>
+
+  <footer id="aide" class="mt-6 border-t border-black/5 px-4 py-10 sm:px-6">
+    <div class="mx-auto flex max-w-6xl flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <app-brand />
+          <span class="text-[15px] font-semibold tracking-[-0.01em]">EventFlow</span>
+        </div>
+        <p class="mt-3 max-w-sm text-sm leading-relaxed text-muted">
+          La billetterie simple des associations. Inscription en un geste, places mises à jour en
+          temps réel.
+        </p>
+      </div>
+
+      <div class="text-sm text-muted">
+        <p class="font-medium text-ink-soft">Besoin d'aide ?</p>
+        <p class="mt-1">Contactez l'organisation qui publie l'événement.</p>
+        <p class="mt-4 text-xs tracking-wide text-muted/80">Symfony · Angular · Tailwind CSS</p>
+      </div>
+    </div>
+  </footer>
+</div>
