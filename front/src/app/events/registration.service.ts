@@ -8,6 +8,7 @@ export interface RegistrationItem {
   eventId: number;
   status: string;
   createdAt: string;
+  checkoutUrl?: string | null;
 }
 
 /** Collection au format JSON-LD / Hydra renvoyée par API Platform. */
