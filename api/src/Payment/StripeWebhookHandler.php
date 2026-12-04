@@ -6,6 +6,7 @@ use App\Entity\Event;
 use App\Entity\Registration;
 use App\Entity\StripeWebhookEvent;
 use App\Repository\StripeWebhookEventRepository;
+use App\Ticket\TicketIssuer;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
@@ -18,6 +19,7 @@ final class StripeWebhookHandler
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly StripeWebhookEventRepository $processedEvents,
+        private readonly TicketIssuer $tickets,
     ) {
     }
 
@@ -66,6 +68,8 @@ final class StripeWebhookHandler
             ->setPaidAt(new \DateTimeImmutable())
             ->setExpiresAt(null)
             ->setStripeCheckoutSessionId((string) $session->id);
+
+        $this->tickets->issue($registration);
     }
 
     private function releaseRegistration(StripeObject $session): void

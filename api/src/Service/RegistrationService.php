@@ -6,6 +6,7 @@ use App\Entity\Event;
 use App\Entity\Registration;
 use App\Entity\User;
 use App\Repository\RegistrationRepository;
+use App\Ticket\TicketIssuer;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
@@ -19,6 +20,7 @@ final class RegistrationService
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly RegistrationRepository $registrations,
+        private readonly TicketIssuer $tickets,
     ) {
     }
 
@@ -54,6 +56,10 @@ final class RegistrationService
                 $event->decrementRemainingPlaces();
                 $this->em->persist($registration);
                 $this->em->flush();
+
+                if (!$registration->isPendingPayment()) {
+                    $this->tickets->issue($registration);
+                }
 
                 return $registration;
             });
