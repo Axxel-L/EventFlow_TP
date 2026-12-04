@@ -58,6 +58,12 @@ class Event
     #[Groups(['registration:read'])]
     private string $location = '';
 
+    /** Prix en centimes. 0 signifie gratuit : aucun passage par Stripe. */
+    #[ORM\Column(options: ['default' => 0])]
+    #[Assert\PositiveOrZero]
+    #[Groups(['registration:read'])]
+    private int $priceCents = 0;
+
     /** Nombre maximum de participants (la « jauge »). */
     #[ORM\Column]
     #[Assert\Positive]
@@ -120,6 +126,18 @@ class Event
     public function setLocation(string $location): static
     {
         $this->location = $location;
+
+        return $this;
+    }
+
+    public function getPriceCents(): int
+    {
+        return $this->priceCents;
+    }
+
+    public function setPriceCents(int $priceCents): static
+    {
+        $this->priceCents = $priceCents;
 
         return $this;
     }
