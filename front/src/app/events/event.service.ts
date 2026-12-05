@@ -12,6 +12,23 @@ export interface EventItem {
   capacity: number;
   remainingPlaces: number;
   priceCents: number;
+  artistSlug: string | null;
+  artistRealName: string | null;
+  artistOrigin: string | null;
+  artistGenre: string | null;
+  artistSince: number | null;
+  artistBio: string | null;
+  artistHits: string[] | null;
+  artistPhoto: string | null;
+  artistPhotoPosition: string | null;
+  artistPhotoCredit: string | null;
+  artistPhotoCreditUrl: string | null;
+  artistHue: string | null;
+  bannerImage: string | null;
+  bannerPosition: string | null;
+  tour: string | null;
+  city: string | null;
+  venueAddress: string | null;
 }
 
 /** Collection au format JSON-LD / Hydra renvoyée par API Platform. */

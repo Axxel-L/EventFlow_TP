@@ -1,60 +1,73 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth.service';
+import { Brand } from '../shared/brand';
 import { Icon } from '../shared/icon';
 import { Reveal } from '../shared/reveal';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, Icon, Reveal],
+  imports: [ReactiveFormsModule, RouterLink, Brand, Icon, Reveal],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <div
-      class="mx-auto grid max-w-6xl items-stretch gap-6 px-4 py-10 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-16"
+      class="mx-auto grid max-w-6xl items-stretch gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-12"
     >
       <section
         [appReveal]="0"
-        class="hero-band hidden min-h-[34rem] flex-col justify-between lg:flex"
+        class="hero-band hidden min-h-[34rem] lg:flex lg:flex-col lg:justify-between"
       >
         <div class="relative z-10">
           <a
             routerLink="/events"
-            class="brand font-display text-2xl font-bold tracking-tight text-white"
+            class="inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 py-1.5 pl-1.5 pr-4 text-[13px] font-medium text-white/90 backdrop-blur-md transition hover:bg-white/15"
           >
-            EventFlow<span class="text-coral">.</span>
+            <app-brand />
+            EventFlow
           </a>
 
-          <p class="eyebrow eyebrow-light mt-9">Billetterie associative</p>
+          <span
+            class="mt-9 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-soft backdrop-blur-md"
+          >
+            <app-icon name="sparkles" class="size-3.5" />
+            Billetterie associative
+          </span>
 
-          <h1 class="mt-4 font-display text-5xl font-bold leading-tight text-white">
+          <h1
+            class="mt-6 text-[clamp(2.75rem,4.6vw,4.15rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-white"
+          >
             Chaque place.<br />
-            Une expérience<br />
-            <span class="text-coral">fluide.</span>
+            Une expérience
+            <span
+              class="bg-gradient-to-r from-white via-brand-soft to-brand bg-clip-text text-transparent"
+              >fluide.</span
+            >
           </h1>
 
           <p class="mt-5 max-w-md text-[15px] leading-relaxed text-white/70">
-            Découvrez les événements, réservez votre place et gérez vos inscriptions depuis un
-            espace clair, rapide et pensé pour le mobile.
+            Découvrez les concerts, réservez votre place et gérez vos inscriptions depuis un espace
+            clair, rapide et pensé pour le mobile.
           </p>
         </div>
 
         <div class="relative z-10 mt-10 grid gap-3 sm:grid-cols-3">
-          <div class="rounded-2xl border border-white/15 bg-white/10 p-4">
-            <app-icon name="bolt" class="size-5 text-coral" />
+          <div class="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
+            <app-icon name="bolt" class="size-5 text-brand" />
             <p class="mt-3 text-[13px] font-semibold text-white">Inscription en un geste</p>
             <p class="mt-1 text-[11px] leading-relaxed text-white/60">
               Une place réservée en quelques secondes.
             </p>
           </div>
-          <div class="rounded-2xl border border-white/15 bg-white/10 p-4">
-            <app-icon name="users" class="size-5 text-coral" />
+          <div class="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
+            <app-icon name="users" class="size-5 text-brand" />
             <p class="mt-3 text-[13px] font-semibold text-white">Places en temps réel</p>
             <p class="mt-1 text-[11px] leading-relaxed text-white/60">
               La jauge se met à jour instantanément.
             </p>
           </div>
-          <div class="rounded-2xl border border-white/15 bg-white/10 p-4">
-            <app-icon name="check-circle" class="size-5 text-coral" />
+          <div class="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
+            <app-icon name="check-circle" class="size-5 text-brand" />
             <p class="mt-3 text-[13px] font-semibold text-white">Zéro friction</p>
             <p class="mt-1 text-[11px] leading-relaxed text-white/60">
               Annulez ou suivez vos inscriptions.
@@ -64,25 +77,22 @@ import { Reveal } from '../shared/reveal';
       </section>
 
       <section class="mx-auto flex w-full max-w-md items-center" [appReveal]="90">
-        <div class="w-full rounded-[28px] border border-line bg-white p-6 sm:p-8">
-          <a
-            routerLink="/events"
-            class="brand font-display text-2xl font-bold tracking-tight text-navy"
-          >
-            EventFlow<span class="text-coral">.</span>
-          </a>
-
-          <h1 class="mt-6 font-display text-3xl font-bold tracking-tight">Connexion</h1>
-          <p class="mt-1.5 text-sm leading-relaxed text-slate">
+        <div
+          class="glass-chrome w-full rounded-[30px] border border-white/80 bg-white/75 p-6 shadow-glass backdrop-blur-2xl sm:p-8"
+        >
+          <h1 class="text-[32px] font-semibold leading-tight tracking-[-0.035em]">Connexion</h1>
+          <p class="mt-1.5 text-sm leading-relaxed text-muted">
             Accédez à votre espace pour réserver vos prochaines places.
           </p>
 
           <form [formGroup]="form" (ngSubmit)="submit()" class="mt-7 space-y-5">
             <div>
-              <label for="email" class="mb-2 block text-[13px] font-medium text-navy">Email</label>
+              <label for="email" class="mb-2 block text-[13px] font-medium text-ink-soft"
+                >Email</label
+              >
               <div class="relative">
                 <span
-                  class="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-slate"
+                  class="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-muted"
                 >
                   <app-icon name="envelope" class="size-[18px]" />
                 </span>
@@ -91,18 +101,18 @@ import { Reveal } from '../shared/reveal';
                   type="email"
                   formControlName="email"
                   autocomplete="username"
-                  class="h-12 w-full rounded-xl border border-line bg-white pl-11 pr-4 text-[15px] text-navy transition placeholder:text-slate/60 hover:border-slate focus:border-coral focus:outline-none focus:ring-4 focus:ring-coral/15"
+                  class="h-12 w-full rounded-2xl border border-black/10 bg-white/80 pl-11 pr-4 text-[15px] text-ink shadow-[inset_0_1px_2px_rgb(16_24_40/0.04)] transition placeholder:text-muted/60 hover:border-black/20 focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/15"
                 />
               </div>
             </div>
 
             <div>
-              <label for="password" class="mb-2 block text-[13px] font-medium text-navy"
+              <label for="password" class="mb-2 block text-[13px] font-medium text-ink-soft"
                 >Mot de passe</label
               >
               <div class="relative">
                 <span
-                  class="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-slate"
+                  class="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-muted"
                 >
                   <app-icon name="lock-closed" class="size-[18px]" />
                 </span>
@@ -111,7 +121,7 @@ import { Reveal } from '../shared/reveal';
                   type="password"
                   formControlName="password"
                   autocomplete="current-password"
-                  class="h-12 w-full rounded-xl border border-line bg-white pl-11 pr-4 text-[15px] text-navy transition placeholder:text-slate/60 hover:border-slate focus:border-coral focus:outline-none focus:ring-4 focus:ring-coral/15"
+                  class="h-12 w-full rounded-2xl border border-black/10 bg-white/80 pl-11 pr-4 text-[15px] text-ink shadow-[inset_0_1px_2px_rgb(16_24_40/0.04)] transition placeholder:text-muted/60 hover:border-black/20 focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/15"
                 />
               </div>
             </div>
@@ -119,28 +129,29 @@ import { Reveal } from '../shared/reveal';
             @if (error()) {
               <p
                 role="alert"
-                class="alert-error flex items-start gap-2 px-3.5 py-3 text-[13px] font-medium"
+                class="flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-[13px] font-medium text-rose-700"
               >
                 <app-icon name="exclamation-triangle" class="mt-0.5 size-4" />
                 {{ error() }}
               </p>
             }
 
-            <button
+            <lg-button
               type="submit"
-              class="btn btn-coral w-full"
-              [disabled]="form.invalid || loading()"
+              tone="tinted"
+              class="is-block"
+              [attr.disabled]="form.invalid || loading() ? '' : null"
             >
               <app-icon name="lock-closed" class="size-4" />
               <span>{{ loading() ? 'Connexion…' : 'Se connecter' }}</span>
-            </button>
+            </lg-button>
           </form>
 
           <div
-            class="mt-6 rounded-2xl border border-line bg-mist px-3.5 py-3 text-[12px] leading-relaxed text-slate"
+            class="mt-6 rounded-2xl border border-brand/15 bg-brand-soft/70 px-3.5 py-3 text-[12px] leading-relaxed text-ink/80"
           >
-            <p class="flex items-center gap-1.5 font-semibold text-navy">
-              <app-icon name="information-circle" class="size-4 text-coral" />
+            <p class="flex items-center gap-1.5 font-semibold text-ink">
+              <app-icon name="information-circle" class="size-4 text-brand" />
               Comptes de démonstration
             </p>
             <p class="mt-1.5">
