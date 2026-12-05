@@ -2,18 +2,20 @@
 # `make` (ou `make help`) affiche la liste des commandes.
 #
 # Windows : utilisez make depuis WSL ou Git Bash (voir README, section « Raccourcis make »).
-# Les cibles avec paramètre s'utilisent ainsi : make component n=events/event-detail
+# Sans make : docs/docker.md. Les cibles avec paramètre : make component n=events/event-detail
 
 .DEFAULT_GOAL := help
 .PHONY: help up down restart reset build ps logs sh-api sh-front \
 	sf entity migration migrate seed require \
 	component service ng npm-install \
 	test test-api test-front lint fix ci \
-	mail-test worker-restart failed failed-retry stripe vendor perms agent-context
+	mail-test worker-restart failed failed-retry stripe vendor perms agent-context \
+	doctor token
 
 DC   = docker compose
 API  = $(DC) exec api
 NODE = $(DC) exec front
+DOCTOR_ARGS ?=
 
 # Arrête make avec un message clair quand un paramètre obligatoire manque
 require-param = $(if $($(1)),,$(error Paramètre manquant : $(1)=...  Exemple : $(2)))
@@ -145,6 +147,12 @@ vendor: ## Copie vendor/ en local pour l'autocomplétion de l'IDE
 
 agent-context: ## Génère l'archive repomix et la carte de contexte (tokens)
 	./scripts/agent-context.sh
+
+doctor: ## Diagnostique l'environnement (OS, Docker, make, awk, jq...)
+	@./scripts/doctor.sh $(DOCTOR_ARGS)
+
+token: ## Affiche un JWT de démo (scripts/api-token.sh)
+	@./scripts/api-token.sh
 
 perms: ## Linux/WSL : rend les fichiers générés par les conteneurs à votre utilisateur
 	sudo chown -R $$(id -u):$$(id -g) api front
