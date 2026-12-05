@@ -10,7 +10,7 @@ Billetterie associative (TP) : API Symfony 7.4 + API Platform 5, front Angular 2
 - `docs/agents/testing.md` : PHPUnit, Vitest, tests d'API et pièges.
 - `docs/agents/conventions.md` : conventions PHP/Symfony, Angular, sécurité, asynchrone.
 - `docs/agents/context-tools.md` : repomix, ast-grep, `tools/context_map.py`.
-- `docs/kiri.md` : lancer la stack avec Kiri (macOS uniquement).
+- `docs/kiri.md` : lancer la stack avec Kiri (macOS, Linux, Windows beta).
 - `docs/docker.md` : Docker Desktop/Engine sur macOS, Linux et Windows, commandes sans `make`.
 
 ## Commandes utiles
@@ -22,7 +22,7 @@ Billetterie associative (TP) : API Symfony 7.4 + API Platform 5, front Angular 2
 - `make sf c="debug:router"` / `make entity n=Registration` / `make migration && make migrate`.
 - `make logs s=worker` / `make mail-test` / `make failed`.
 - `make doctor` — diagnostic OS, Docker, contexte, `make`, `awk`, `jq`.
-- macOS + Kiri uniquement : `kiri engine start` puis `docker context use kiri`. Ailleurs, garder le contexte existant (`default` sur Linux, `desktop-linux` avec Docker Desktop) ; les commandes `docker compose` ne changent pas.
+- Kiri installé : démarrer Kiri (application macOS/Windows, `sudo systemctl start kiri` sur Linux), puis `docker context use kiri` si le contexte existe. Sinon, garder le contexte existant (`default` sur Linux, `desktop-linux` avec Docker Desktop) ; les commandes `docker compose` ne changent pas.
 
 ## Commits
 

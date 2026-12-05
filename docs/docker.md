@@ -1,14 +1,14 @@
-# Docker sur Linux et Windows
+# Docker sur macOS, Linux et Windows
 
-EventFlow ne dépend que de `docker compose`. **Kiri est macOS uniquement** ([kiri.md](kiri.md)) ; ce document couvre Docker Desktop et Docker Engine + Compose v2.
+EventFlow ne dépend que de `docker compose`. Docker Desktop et Docker Engine sont couverts ici ; **Kiri** est une alternative cross-platform (macOS, Linux, Windows beta) documentée dans [kiri.md](kiri.md).
 
 ## Prérequis
 
 | OS | Moteur | Remarques |
 |---|---|---|
 | macOS | Docker Desktop, ou Kiri | Kiri : voir [kiri.md](kiri.md) |
-| Linux | Docker Engine + plugin Compose v2 | `docker compose` (espace), pas `docker-compose` |
-| Windows | Docker Desktop + backend WSL 2 | Cloner le dépôt dans WSL (`\\wsl$\Ubuntu\...`) |
+| Linux | Docker Engine + plugin Compose v2, ou Kiri | `docker compose` (espace), pas `docker-compose` |
+| Windows | Docker Desktop + backend WSL 2, ou Kiri (beta) | Cloner le dépôt dans WSL (`\\wsl$\Ubuntu\...`) |
 
 `make`, Bun et Node sont **optionnels**. Sans eux, utilisez les commandes `docker compose` ci-dessous (ou `npm run up/down/reset`).
 
@@ -43,7 +43,7 @@ docker compose up -d --wait
 docker context show
 ```
 
-Attendu : `default` sur Linux, `desktop-linux` avec Docker Desktop, `kiri` uniquement sur macOS avec Kiri. Si un contexte `kiri` traîne sur un autre OS : `docker context use default` (Linux) ou `docker context use desktop-linux` (Docker Desktop). Ne jamais lancer `kiri` hors macOS.
+Attendu : `default` sur Linux, `desktop-linux` avec Docker Desktop, `kiri` après l'installation de Kiri (macOS, Windows ; Linux si le contexte a été créé). Sur Linux, le paquet complet peut exposer Kiri via `/var/run/docker.sock` sans contexte `kiri`. Pour revenir à Docker : `docker context use default` (Linux) ou `docker context use desktop-linux` (Docker Desktop).
 
 ## Permissions (Linux/WSL)
 
@@ -94,8 +94,8 @@ Le smoke n'est pas exécuté sur macOS/Windows (Docker non garanti sur ces runne
 
 | Symptôme | Cause / solution |
 |---|---|
-| `kiri: command not found` | Normal hors macOS. Utiliser `docker compose`. |
-| `docker context use kiri` échoue | Contexte inexistant : `default` (Linux) ou `desktop-linux` (Docker Desktop). |
+| `kiri: command not found` | Kiri n'est pas installé ou son CLI n'est pas dans le `PATH` : voir [kiri.md](kiri.md#plateformes), ou utiliser Docker Compose. |
+| `docker context use kiri` échoue | Contexte absent : Kiri n'est pas installé/configuré, ou sur Linux le paquet complet utilise `/var/run/docker.sock` (créer le contexte avec `kiri-lite`). Sinon : `default` (Linux) ou `desktop-linux` (Docker Desktop). |
 | `make` ou `awk` introuvable | `make` est optionnel : commandes du tableau ci-dessus, ou `npm run up`. Pour l'installer : WSL `sudo apt install make` ; Git Bash `winget install ezwinports.make`. |
 | `jq` introuvable | `scripts/api-token.sh` (repli `sed`) ou `scripts/api-token.ps1`. |
 | `docker-credential-desktop` introuvable | Voir [kiri.md](kiri.md#dépannage--docker-credential-desktop-introuvable) ; l'édition de `~/.docker/config.json` ne nécessite pas `jq`. |

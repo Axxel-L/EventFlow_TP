@@ -1,25 +1,39 @@
-# Utiliser Kiri à la place de Docker Desktop (macOS)
+# Utiliser Kiri (macOS, Linux, Windows)
 
-> **macOS uniquement.** Kiri n'existe pas sur Linux ni Windows. Pour Docker Desktop (macOS/Windows) ou Docker Engine (Linux), voir [docker.md](docker.md).
+Le starter est prévu pour `docker compose`. **Kiri** est un moteur de conteneurs
+open source disponible sur macOS, Linux et Windows (beta), compatible API Docker :
+les mêmes commandes fonctionnent, sans Docker Desktop. Voir
+[runkiri.com](https://runkiri.com) et [l'installation](https://docs.runkiri.com/install/).
 
-Le starter est prévu pour `docker compose`. **Kiri** expose une API Docker
-compatible : les mêmes commandes fonctionnent, sans Docker Desktop. Ce document
-décrit la configuration utilisée sur ce poste et la validation du ticket 0.
+## Plateformes
 
-## Prérequis
+| OS | Installation | Moteur |
+|---|---|---|
+| macOS 14+ (Apple silicon/Intel) | `.dmg`, Homebrew ou script d'installation | VM Linux, contexte Docker `kiri` |
+| Linux avec systemd (x86-64/ARM) | `.deb`/`.rpm` ou script d'installation | service `kiri.service`, socket `/run/kiri/docker.sock` |
+| Windows 10/11 (x64/ARM), beta | `.msi` | moteur dans WSL 2, pipe `\\.\pipe\kiri`, contexte `kiri` |
 
-- Kiri installé (`/Applications/Kiri.app`) et son CLI `kiri` disponible.
-- Le client Docker (`docker`) et le plugin Compose (`docker compose`) installés.
-- Le contexte Docker `kiri` sélectionné.
+Documentation officielle : [Linux](https://docs.runkiri.com/linux/), [Windows](https://docs.runkiri.com/windows/).
+
+## Prérequis et contexte Docker
+
+- Le paquet complet Kiri fournit Docker, Compose et buildx ; `kiri-lite` suppose un client Docker déjà installé.
+- **macOS/Windows** : Kiri configure le contexte `kiri`.
+- **Linux** : le paquet complet relie `/var/run/docker.sock` à Kiri quand aucun autre moteur ne l'occupe ; le contexte `kiri` n'existe pas forcément. Avec `kiri-lite`, créez-le :
+  `docker context create kiri --docker host=unix:///run/kiri/docker.sock`.
 
 ```bash
-kiri engine start          # démarre le moteur (ou le réveille)
-docker context use kiri
-docker version             # le "Server" doit afficher Kiri
+# Démarrer le moteur si nécessaire
+# macOS / Windows : ouvrir Kiri
+sudo systemctl start kiri      # Linux
+
+docker context ls
+docker context use kiri        # si le contexte existe
+docker version                 # le "Server" doit afficher Kiri
 docker compose version
 ```
 
-Exemple de sortie :
+Exemple de sortie (macOS) :
 
 ```text
 Server: Kiri
@@ -72,9 +86,9 @@ mv ~/.docker/config.json.tmp ~/.docker/config.json
 
 Vérification : `docker pull hello-world` doit réussir.
 
-## Validation du ticket 0
+## Validation locale (macOS)
 
-Validation locale effectuée le 2026-12-04 avec Kiri 0.3.0 (moteur 27.5.1,
+Validation locale effectuée le 2026-12-04 sur macOS avec Kiri 0.3.0 (moteur 27.5.1,
 API Docker 1.47), Docker Compose v5.8.0, PostgreSQL 16.
 
 | Vérification | Résultat |

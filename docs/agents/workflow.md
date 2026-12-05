@@ -48,14 +48,14 @@ Un ticket est terminé quand :
 
 ## Docker / Kiri
 
-Le moteur est `docker compose` ; Kiri n'est qu'une variante macOS. Vérifier :
+Le moteur est `docker compose` ; Kiri est une variante cross-platform (macOS, Linux, Windows beta). Vérifier :
 
 ```bash
-docker context show     # default (Linux), desktop-linux (Docker Desktop), kiri (macOS + Kiri)
+docker context show     # default (Linux), desktop-linux (Docker Desktop), kiri (Kiri)
 docker compose version
 ```
 
-Sur macOS avec Kiri uniquement : `kiri engine start` puis `docker context use kiri`. Ailleurs, ne pas changer de contexte. Détails : `docs/docker.md` et `docs/kiri.md`.
+Avec Kiri : démarrer le moteur (application sur macOS/Windows, `sudo systemctl start kiri` sur Linux), puis `docker context use kiri` si le contexte existe ; sinon ne pas changer de contexte. Détails : `docs/docker.md` et `docs/kiri.md`.
 
 ## Règles de commit
 
