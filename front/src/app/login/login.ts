@@ -15,20 +15,10 @@ import { Reveal } from '../shared/reveal';
       class="mx-auto grid max-w-6xl items-stretch gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-12"
     >
       <section
-        data-lg-backdrop=""
         [appReveal]="0"
-        class="relative hidden min-h-[34rem] overflow-hidden rounded-[36px] border border-white/60 bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 p-10 text-white shadow-lift lg:flex lg:flex-col lg:justify-between"
+        class="hero-band hidden min-h-[34rem] lg:flex lg:flex-col lg:justify-between"
       >
-        <div
-          class="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-white/15 blur-3xl"
-          aria-hidden="true"
-        ></div>
-        <div
-          class="pointer-events-none absolute -bottom-32 -left-20 size-80 rounded-full bg-violet-400/30 blur-3xl"
-          aria-hidden="true"
-        ></div>
-
-        <div class="relative">
+        <div class="relative z-10">
           <a
             routerLink="/events"
             class="inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 py-1.5 pl-1.5 pr-4 text-[13px] font-medium text-white/90 backdrop-blur-md transition hover:bg-white/15"
@@ -38,48 +28,48 @@ import { Reveal } from '../shared/reveal';
           </a>
 
           <span
-            class="mt-9 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-indigo-100 backdrop-blur-md"
+            class="mt-9 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-soft backdrop-blur-md"
           >
             <app-icon name="sparkles" class="size-3.5" />
             Billetterie associative
           </span>
 
           <h1
-            class="mt-6 text-[clamp(2.75rem,4.6vw,4.15rem)] font-semibold leading-[1.02] tracking-[-0.04em]"
+            class="mt-6 text-[clamp(2.75rem,4.6vw,4.15rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-white"
           >
             Chaque place.<br />
             Une expérience
             <span
-              class="bg-gradient-to-r from-white via-indigo-100 to-indigo-300 bg-clip-text text-transparent"
+              class="bg-gradient-to-r from-white via-brand-soft to-brand bg-clip-text text-transparent"
               >fluide.</span
             >
           </h1>
 
-          <p class="mt-5 max-w-md text-[15px] leading-relaxed text-indigo-100/90">
-            Découvrez les événements, réservez votre place et gérez vos inscriptions depuis un
-            espace clair, rapide et pensé pour le mobile.
+          <p class="mt-5 max-w-md text-[15px] leading-relaxed text-white/70">
+            Découvrez les concerts, réservez votre place et gérez vos inscriptions depuis un espace
+            clair, rapide et pensé pour le mobile.
           </p>
         </div>
 
-        <div class="relative mt-10 grid gap-3 sm:grid-cols-3">
+        <div class="relative z-10 mt-10 grid gap-3 sm:grid-cols-3">
           <div class="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
-            <app-icon name="bolt" class="size-5 text-indigo-100" />
-            <p class="mt-3 text-[13px] font-semibold">Inscription en un geste</p>
-            <p class="mt-1 text-[11px] leading-relaxed text-indigo-100/75">
+            <app-icon name="bolt" class="size-5 text-brand" />
+            <p class="mt-3 text-[13px] font-semibold text-white">Inscription en un geste</p>
+            <p class="mt-1 text-[11px] leading-relaxed text-white/60">
               Une place réservée en quelques secondes.
             </p>
           </div>
           <div class="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
-            <app-icon name="users" class="size-5 text-indigo-100" />
-            <p class="mt-3 text-[13px] font-semibold">Places en temps réel</p>
-            <p class="mt-1 text-[11px] leading-relaxed text-indigo-100/75">
+            <app-icon name="users" class="size-5 text-brand" />
+            <p class="mt-3 text-[13px] font-semibold text-white">Places en temps réel</p>
+            <p class="mt-1 text-[11px] leading-relaxed text-white/60">
               La jauge se met à jour instantanément.
             </p>
           </div>
           <div class="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
-            <app-icon name="check-circle" class="size-5 text-indigo-100" />
-            <p class="mt-3 text-[13px] font-semibold">Zéro friction</p>
-            <p class="mt-1 text-[11px] leading-relaxed text-indigo-100/75">
+            <app-icon name="check-circle" class="size-5 text-brand" />
+            <p class="mt-3 text-[13px] font-semibold text-white">Zéro friction</p>
+            <p class="mt-1 text-[11px] leading-relaxed text-white/60">
               Annulez ou suivez vos inscriptions.
             </p>
           </div>
@@ -111,7 +101,7 @@ import { Reveal } from '../shared/reveal';
                   type="email"
                   formControlName="email"
                   autocomplete="username"
-                  class="h-12 w-full rounded-2xl border border-black/10 bg-white/80 pl-11 pr-4 text-[15px] text-ink shadow-[inset_0_1px_2px_rgb(16_24_40/0.04)] transition placeholder:text-muted/60 hover:border-black/20 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15"
+                  class="h-12 w-full rounded-2xl border border-black/10 bg-white/80 pl-11 pr-4 text-[15px] text-ink shadow-[inset_0_1px_2px_rgb(16_24_40/0.04)] transition placeholder:text-muted/60 hover:border-black/20 focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/15"
                 />
               </div>
             </div>
@@ -131,7 +121,7 @@ import { Reveal } from '../shared/reveal';
                   type="password"
                   formControlName="password"
                   autocomplete="current-password"
-                  class="h-12 w-full rounded-2xl border border-black/10 bg-white/80 pl-11 pr-4 text-[15px] text-ink shadow-[inset_0_1px_2px_rgb(16_24_40/0.04)] transition placeholder:text-muted/60 hover:border-black/20 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/15"
+                  class="h-12 w-full rounded-2xl border border-black/10 bg-white/80 pl-11 pr-4 text-[15px] text-ink shadow-[inset_0_1px_2px_rgb(16_24_40/0.04)] transition placeholder:text-muted/60 hover:border-black/20 focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/15"
                 />
               </div>
             </div>
@@ -158,10 +148,10 @@ import { Reveal } from '../shared/reveal';
           </form>
 
           <div
-            class="mt-6 rounded-2xl border border-indigo-100 bg-indigo-50/70 px-3.5 py-3 text-[12px] leading-relaxed text-indigo-900/80"
+            class="mt-6 rounded-2xl border border-brand/15 bg-brand-soft/70 px-3.5 py-3 text-[12px] leading-relaxed text-ink/80"
           >
-            <p class="flex items-center gap-1.5 font-semibold text-indigo-900">
-              <app-icon name="information-circle" class="size-4" />
+            <p class="flex items-center gap-1.5 font-semibold text-ink">
+              <app-icon name="information-circle" class="size-4 text-brand" />
               Comptes de démonstration
             </p>
             <p class="mt-1.5">

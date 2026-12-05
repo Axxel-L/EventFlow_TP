@@ -1,0 +1,613 @@
+{
+  "artists": {
+    "tiakola": {
+      "name": "Tiakola",
+      "real": "William Mundala",
+      "origin": "La Courneuve (93)",
+      "genre": "Rap mélodique",
+      "since": 2015,
+      "hue": "#F2543D",
+      "photo": "/events/tiakola.jpg",
+      "position": "50% 20%",
+      "banner": null,
+      "bannerPosition": null,
+      "bio": "Né en 1999 à Bondy, révélé au sein du groupe 4Keus, Tiakola s'impose en solo avec l'album Mélo (2022), double disque de platine. Son duo Meridian avec le Britannique Dave est certifié single de diamant. Son deuxième album, WpointM, est sorti en septembre 2026.",
+      "hits": [
+        "Mélo",
+        "BDLM Vol. 1",
+        "WpointM"
+      ],
+      "credit": {
+        "by": "J24N · CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:TiakolaConcert.jpg"
+      }
+    },
+    "hamza": {
+      "name": "Hamza",
+      "real": null,
+      "origin": "Bruxelles (BE)",
+      "genre": "Trap · RnB",
+      "since": 2013,
+      "hue": "#C98A2B",
+      "photo": "/events/hamza.jpg",
+      "position": "50% 25%",
+      "banner": null,
+      "bannerPosition": null,
+      "bio": "Figure majeure du rap belge, surnommé le « Sauce God », Hamza mélange trap et RnB depuis le milieu des années 2010. Ses albums Paradise (2019) et Sincèrement (2023) l'ont installé parmi les voix les plus influentes du rap francophone.",
+      "hits": [
+        "1994",
+        "Paradise",
+        "Sincèrement"
+      ],
+      "credit": {
+        "by": "Wikimedia Commons",
+        "url": "https://fr.wikipedia.org/wiki/Fichier:Hamza_-2.jpg"
+      }
+    },
+    "jokair": {
+      "name": "Jok'Air",
+      "real": null,
+      "origin": "Paris 13e",
+      "genre": "Rap · Pop",
+      "since": 2010,
+      "hue": "#3E7BFA",
+      "photo": "/events/jokair.jpg",
+      "position": "50% 25%",
+      "banner": null,
+      "bannerPosition": null,
+      "bio": "Ancien membre du groupe MZ, Jok'Air mène depuis 2017 une carrière solo entre rap, pop et refrains chantés, de Jok'Travolta à Big Daddy Jok. Un vrai artiste de scène, qu'on retrouve chaque été sur les festivals.",
+      "hits": [
+        "Jok'Travolta",
+        "Big Daddy Jok"
+      ],
+      "credit": {
+        "by": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Jok%27Air_au_Pagaille_Festival_%C3%A0_Bordeaux_-_29_ao%C3%BBt_2026.jpg"
+      }
+    },
+    "dakeez": {
+      "name": "DAKEEZ",
+      "real": "Lorenzo Marguin-Mosa",
+      "origin": "Lyon",
+      "genre": "RnB · Trapsoul",
+      "since": 2018,
+      "hue": "#B04BD6",
+      "photo": "/events/dakeez.jpg",
+      "position": "center",
+      "banner": null,
+      "bannerPosition": null,
+      "bio": "Auteur-compositeur et danseur franco-italien originaire de Lyon, DAKEEZ produit lui-même ses morceaux. Révélé par Champagne Cherry (EP ONEIRA, 2024) puis Superstar (EP BRUTAL, 2025), il est aussi quadruple champion de France de danse hip-hop.",
+      "hits": [
+        "ONEIRA",
+        "BRUTAL"
+      ],
+      "credit": {
+        "by": "EGilham · CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Dakeez_at_2026_Montreux_Jazz_Festival_01.jpg"
+      }
+    },
+    "plk": {
+      "name": "PLK",
+      "real": null,
+      "origin": "Paris",
+      "genre": "Rap",
+      "since": 2012,
+      "hue": "#1FA37A",
+      "photo": "/events/plk.jpg",
+      "position": "50% 25%",
+      "banner": null,
+      "bannerPosition": null,
+      "bio": "Passé par le collectif Panama Bende avant de se lancer en solo, PLK s'est fait un nom grâce à son flow très technique et à une série d'albums solides : Polak (2018), Mental (2019) puis Enna (2020).",
+      "hits": [
+        "Polak",
+        "Mental",
+        "Enna"
+      ],
+      "credit": {
+        "by": "Wikimedia Commons",
+        "url": "https://en.wikipedia.org/wiki/File:PLK_%C3%A0_N%C3%AEmes_en_2024.jpg"
+      }
+    },
+    "zola": {
+      "name": "Zola",
+      "real": "Aurélien N'Zuzi Zola",
+      "origin": "Évry (91)",
+      "genre": "Trap",
+      "since": 2015,
+      "hue": "#E8B21E",
+      "photo": "/events/zola.jpg",
+      "position": "50% 20%",
+      "banner": null,
+      "bannerPosition": null,
+      "bio": "Originaire d'Évry, Zola est repéré par le producteur Kore. Cicatrices (2019), Survie (2020) puis Diamant du Bled (2023) en font l'un des rappeurs les plus vendeurs de sa génération. Son titre Amber est resté trois semaines numéro un.",
+      "hits": [
+        "Cicatrices",
+        "Survie",
+        "Diamant du Bled",
+        "Frères ennemis"
+      ],
+      "credit": {
+        "by": "J24N · CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:ZolaConcert.jpg"
+      }
+    },
+    "koba": {
+      "name": "Koba LaD",
+      "real": "Marcel Junior Loutarila",
+      "origin": "Évry (91)",
+      "genre": "Trap · Drill",
+      "since": 2015,
+      "hue": "#6C5CE7",
+      "photo": "/events/koba.jpg",
+      "position": "50% 20%",
+      "banner": null,
+      "bannerPosition": null,
+      "bio": "Révélé fin 2017 par sa série de freestyles Ténébreux, Koba LaD signe chez Def Jam et sort VII (2018), disque de platine, puis L'Affranchi (2019). En 2024, Frères ennemis, l'album commun avec Zola, prend la tête des ventes.",
+      "hits": [
+        "VII",
+        "L'Affranchi",
+        "Détail",
+        "Frères ennemis"
+      ],
+      "credit": {
+        "by": "J24N · CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:KobaLaD.jpg"
+      }
+    },
+    "leto": {
+      "name": "Leto",
+      "real": null,
+      "origin": "Paris 17e",
+      "genre": "Trap",
+      "since": 2014,
+      "hue": "#E0457B",
+      "photo": "/events/leto.jpg",
+      "position": "50% 20%",
+      "banner": null,
+      "bannerPosition": null,
+      "bio": "Ancien membre de PSO Thug, Leto impose une trap parisienne très reconnaissable avec la série Trap$tar et l'album 100 visages (2020). Il a collaboré avec Tiakola, Ninho et Zola.",
+      "hits": [
+        "Trap$tar",
+        "100 visages",
+        "Trap$tar 3"
+      ],
+      "credit": {
+        "by": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:LetoConcert.jpg"
+      }
+    },
+    "ninho": {
+      "name": "Ninho",
+      "real": "William Nzobazola",
+      "origin": "Longjumeau (91)",
+      "genre": "Rap · Trap",
+      "since": 2011,
+      "hue": "#0F9BD7",
+      "photo": "/events/ninho.jpg",
+      "position": "50% 18%",
+      "banner": null,
+      "bannerPosition": null,
+      "bio": "Né en 1996 à Longjumeau, Ninho est l'un des rappeurs les plus certifiés de France. Après Comme prévu (2017) et Destin (2019), il enchaîne les records de streaming. En 2024, il sort l'album commun GOAT avec Niska.",
+      "hits": [
+        "Comme prévu",
+        "Destin",
+        "Jefe",
+        "GOAT"
+      ],
+      "credit": {
+        "by": "Fab_Photo_29 · CC BY-SA 2.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Festival_des_Vieilles_Charrues_2022_-_Ninho_-_033.jpg"
+      }
+    },
+    "niska": {
+      "name": "Niska",
+      "real": "Stanislas Dinga-Pinto",
+      "origin": "Évry (91)",
+      "genre": "Afro trap · Rap",
+      "since": 2014,
+      "hue": "#2DB34A",
+      "photo": "/events/niska.jpg",
+      "position": "50% 22%",
+      "banner": "/events/niska-banner.jpg",
+      "bannerPosition": "center 35%",
+      "bio": "Révélé par Sapés comme jamais avec Gims, Niska signe avec Commando (2017) un disque de diamant porté par Réseaux, onze semaines numéro un. Après Mr Sal (2019) et GOAT avec Ninho (2024), il remplit le Stade de France pour deux soirs en avril 2027.",
+      "hits": [
+        "Zifukoro",
+        "Commando",
+        "Mr Sal",
+        "GOAT"
+      ],
+      "credit": {
+        "by": "Selbymay · CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:P2N2023Niska_01.jpg"
+      }
+    }
+  },
+  "venues": {
+    "stade": {
+      "name": "Stade de France",
+      "address": "ZAC du Cornillon Nord, 93200 Saint-Denis"
+    },
+    "accor": {
+      "name": "Accor Arena",
+      "address": "8 boulevard de Bercy, 75012 Paris"
+    },
+    "zenithparis": {
+      "name": "Zénith Paris, La Villette",
+      "address": "211 avenue Jean Jaurès, 75019 Paris"
+    },
+    "olympia": {
+      "name": "L'Olympia",
+      "address": "28 boulevard des Capucines, 75009 Paris"
+    },
+    "adidas": {
+      "name": "Adidas Arena",
+      "address": "Porte de la Chapelle, 75018 Paris"
+    },
+    "philharmonie": {
+      "name": "Philharmonie de Paris",
+      "address": "221 avenue Jean Jaurès, 75019 Paris"
+    },
+    "ldlc": {
+      "name": "LDLC Arena",
+      "address": "Avenue Simone Veil, 69150 Décines-Charpieu"
+    },
+    "transbordeur": {
+      "name": "Le Transbordeur",
+      "address": "3 boulevard de Stalingrad, 69100 Villeurbanne"
+    },
+    "tony": {
+      "name": "Halle Tony Garnier",
+      "address": "20 place des Docteurs Mérieux, 69007 Lyon"
+    },
+    "dome": {
+      "name": "Le Dôme",
+      "address": "48 avenue de Saint-Just, 13004 Marseille"
+    },
+    "zenithlille": {
+      "name": "Zénith de Lille",
+      "address": "1 boulevard des Cités Unies, 59777 Lille"
+    },
+    "arkea": {
+      "name": "Arkéa Arena",
+      "address": "48 avenue Jean Alfonséa, 33270 Floirac"
+    },
+    "palmer": {
+      "name": "Le Rocher de Palmer",
+      "address": "1 rue Aristide Briand, 33150 Cenon"
+    },
+    "palais12": {
+      "name": "Palais 12",
+      "address": "Avenue de Miramar, 1020 Bruxelles"
+    },
+    "ab": {
+      "name": "Ancienne Belgique",
+      "address": "Boulevard Anspach 110, 1000 Bruxelles"
+    },
+    "forest": {
+      "name": "Forest National",
+      "address": "Avenue Victor Rousseau 208, 1190 Bruxelles"
+    }
+  },
+  "concerts": [
+    {
+      "artist": "niska",
+      "city": "Paris",
+      "venue": "stade",
+      "date": "2027-04-10",
+      "time": "20:30",
+      "price": 49,
+      "capacity": 80000,
+      "sold": 80000,
+      "tour": "Stade de France · Soir 1"
+    },
+    {
+      "artist": "niska",
+      "city": "Paris",
+      "venue": "stade",
+      "date": "2027-04-11",
+      "time": "20:30",
+      "price": 49,
+      "capacity": 80000,
+      "sold": 71240,
+      "tour": "Stade de France · Soir 2"
+    },
+    {
+      "artist": "tiakola",
+      "city": "Paris",
+      "venue": "accor",
+      "date": "2027-02-12",
+      "time": "20:00",
+      "price": 45,
+      "capacity": 20000,
+      "sold": 20000,
+      "tour": "WpointM Tour"
+    },
+    {
+      "artist": "ninho",
+      "city": "Paris",
+      "venue": "accor",
+      "date": "2027-03-06",
+      "time": "20:00",
+      "price": 55,
+      "capacity": 20000,
+      "sold": 16420,
+      "tour": "Jefe Tour 2027"
+    },
+    {
+      "artist": "dakeez",
+      "city": "Paris",
+      "venue": "olympia",
+      "date": "2027-01-23",
+      "time": "20:00",
+      "price": 32,
+      "capacity": 2000,
+      "sold": 1240,
+      "tour": "BRUTAL Tour"
+    },
+    {
+      "artist": "plk",
+      "city": "Paris",
+      "venue": "zenithparis",
+      "date": "2027-02-27",
+      "time": "20:00",
+      "price": 42,
+      "capacity": 6300,
+      "sold": 6300,
+      "tour": "Enna Live"
+    },
+    {
+      "artist": "hamza",
+      "city": "Paris",
+      "venue": "adidas",
+      "date": "2027-05-15",
+      "time": "20:00",
+      "price": 47,
+      "capacity": 9000,
+      "sold": 5120,
+      "tour": "Sauce God Tour"
+    },
+    {
+      "artist": "jokair",
+      "city": "Paris",
+      "venue": "zenithparis",
+      "date": "2027-01-30",
+      "time": "20:00",
+      "price": 39,
+      "capacity": 6300,
+      "sold": 3410,
+      "tour": "Big Daddy Tour"
+    },
+    {
+      "artist": "leto",
+      "city": "Paris",
+      "venue": "adidas",
+      "date": "2027-03-20",
+      "time": "20:00",
+      "price": 44,
+      "capacity": 9000,
+      "sold": 8810,
+      "tour": "Trap$tar Live"
+    },
+    {
+      "artist": "zola",
+      "city": "Paris",
+      "venue": "zenithparis",
+      "date": "2027-05-29",
+      "time": "20:00",
+      "price": 42,
+      "capacity": 6300,
+      "sold": 2950,
+      "tour": "Diamant du Bled Tour"
+    },
+    {
+      "artist": "tiakola",
+      "city": "Lyon",
+      "venue": "ldlc",
+      "date": "2027-02-20",
+      "time": "20:00",
+      "price": 45,
+      "capacity": 16000,
+      "sold": 12100,
+      "tour": "WpointM Tour"
+    },
+    {
+      "artist": "dakeez",
+      "city": "Lyon",
+      "venue": "transbordeur",
+      "date": "2027-01-15",
+      "time": "20:00",
+      "price": 28,
+      "capacity": 1800,
+      "sold": 1800,
+      "tour": "BRUTAL Tour · À la maison"
+    },
+    {
+      "artist": "zola",
+      "city": "Lyon",
+      "venue": "tony",
+      "date": "2027-03-13",
+      "time": "20:00",
+      "price": 42,
+      "capacity": 17000,
+      "sold": 9800,
+      "tour": "Diamant du Bled Tour"
+    },
+    {
+      "artist": "plk",
+      "city": "Lyon",
+      "venue": "tony",
+      "date": "2027-04-03",
+      "time": "20:00",
+      "price": 40,
+      "capacity": 17000,
+      "sold": 7600,
+      "tour": "Enna Live"
+    },
+    {
+      "artist": "ninho",
+      "city": "Marseille",
+      "venue": "dome",
+      "date": "2027-03-27",
+      "time": "20:00",
+      "price": 49,
+      "capacity": 8500,
+      "sold": 8500,
+      "tour": "Jefe Tour 2027"
+    },
+    {
+      "artist": "jokair",
+      "city": "Marseille",
+      "venue": "dome",
+      "date": "2027-02-13",
+      "time": "20:00",
+      "price": 36,
+      "capacity": 8500,
+      "sold": 4200,
+      "tour": "Big Daddy Tour"
+    },
+    {
+      "artist": "koba",
+      "city": "Marseille",
+      "venue": "dome",
+      "date": "2027-05-22",
+      "time": "20:00",
+      "price": 38,
+      "capacity": 8500,
+      "sold": 3900,
+      "tour": "Frères ennemis Tour"
+    },
+    {
+      "artist": "hamza",
+      "city": "Lille",
+      "venue": "zenithlille",
+      "date": "2027-04-17",
+      "time": "20:00",
+      "price": 42,
+      "capacity": 7000,
+      "sold": 6130,
+      "tour": "Sauce God Tour"
+    },
+    {
+      "artist": "leto",
+      "city": "Lille",
+      "venue": "zenithlille",
+      "date": "2027-02-06",
+      "time": "20:00",
+      "price": 39,
+      "capacity": 7000,
+      "sold": 3300,
+      "tour": "Trap$tar Live"
+    },
+    {
+      "artist": "tiakola",
+      "city": "Lille",
+      "venue": "zenithlille",
+      "date": "2027-03-04",
+      "time": "20:00",
+      "price": 44,
+      "capacity": 7000,
+      "sold": 7000,
+      "tour": "WpointM Tour"
+    },
+    {
+      "artist": "zola",
+      "city": "Bordeaux",
+      "venue": "arkea",
+      "date": "2027-04-24",
+      "time": "20:00",
+      "price": 42,
+      "capacity": 11300,
+      "sold": 11300,
+      "tour": "Diamant du Bled Tour"
+    },
+    {
+      "artist": "niska",
+      "city": "Bordeaux",
+      "venue": "arkea",
+      "date": "2027-05-08",
+      "time": "20:00",
+      "price": 46,
+      "capacity": 11300,
+      "sold": 7020,
+      "tour": "Charo Tour"
+    },
+    {
+      "artist": "koba",
+      "city": "Bordeaux",
+      "venue": "palmer",
+      "date": "2027-02-19",
+      "time": "20:30",
+      "price": 30,
+      "capacity": 1200,
+      "sold": 640,
+      "tour": "Frères ennemis Tour"
+    },
+    {
+      "artist": "hamza",
+      "city": "Bruxelles",
+      "venue": "palais12",
+      "date": "2027-03-12",
+      "time": "20:00",
+      "price": 45,
+      "capacity": 15000,
+      "sold": 14900,
+      "tour": "Sauce God Tour · Home"
+    },
+    {
+      "artist": "dakeez",
+      "city": "Bruxelles",
+      "venue": "ab",
+      "date": "2027-02-26",
+      "time": "20:00",
+      "price": 30,
+      "capacity": 2000,
+      "sold": 900,
+      "tour": "BRUTAL Tour"
+    },
+    {
+      "artist": "ninho",
+      "city": "Bruxelles",
+      "venue": "forest",
+      "date": "2027-04-30",
+      "time": "20:00",
+      "price": 52,
+      "capacity": 8400,
+      "sold": 5000,
+      "tour": "Jefe Tour 2027"
+    },
+    {
+      "artist": "tiakola",
+      "city": "Paris",
+      "venue": "philharmonie",
+      "date": "2026-11-19",
+      "time": "20:00",
+      "price": 55,
+      "capacity": 2400,
+      "sold": 2400,
+      "tour": "Red Bull Symphonic"
+    },
+    {
+      "artist": "zola",
+      "city": "Paris",
+      "venue": "zenithparis",
+      "date": "2026-10-03",
+      "time": "20:00",
+      "price": 40,
+      "capacity": 6300,
+      "sold": 6300,
+      "tour": "Diamant du Bled Tour"
+    },
+    {
+      "artist": "jokair",
+      "city": "Lyon",
+      "venue": "tony",
+      "date": "2026-09-12",
+      "time": "20:00",
+      "price": 35,
+      "capacity": 17000,
+      "sold": 11200,
+      "tour": "Big Daddy Tour"
+    }
+  ]
+}

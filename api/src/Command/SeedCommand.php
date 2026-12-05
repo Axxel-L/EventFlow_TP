@@ -14,9 +14,11 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  * Données de démo. Idempotent : peut être relancé sans rien dupliquer.
  * Exécuté automatiquement au démarrage du conteneur api.
  */
-#[AsCommand(name: 'app:seed', description: 'Crée les comptes et événements de démonstration (idempotent)')]
+#[AsCommand(name: 'app:seed', description: 'Crée les comptes et concerts de démonstration (idempotent)')]
 final class SeedCommand
 {
+    private const CATALOG_FILE = __DIR__.'/../Data/concerts.json';
+
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly UserPasswordHasherInterface $hasher,
@@ -39,32 +41,66 @@ final class SeedCommand
             $output->writeln("Utilisateur créé : $email / password");
         }
 
-        $events = [
-            ['Soirée jeux de société', 'Salle polyvalente', 30, '+7 days 19:00', 500],
-            ["Concert de l'orchestre étudiant", 'Amphi A', 200, '+14 days 20:30', 1500],
-            ['Atelier réparation vélo', 'Parking IUT', 3, '+21 days 14:00', 0],
-        ];
+        $catalog = json_decode((string) file_get_contents(self::CATALOG_FILE), true, 512, \JSON_THROW_ON_ERROR);
+        $artists = $catalog['artists'];
+        $venues = $catalog['venues'];
+        $created = 0;
 
-        if (0 === $this->em->getRepository(Event::class)->count([])) {
-            foreach ($events as [$title, $location, $capacity, $when, $priceCents]) {
-                $this->em->persist((new Event())
-                    ->setTitle($title)
-                    ->setLocation($location)
-                    ->setCapacity($capacity)
-                    ->setPriceCents($priceCents)
-                    ->setStartsAt(new \DateTimeImmutable($when)));
+        foreach ($catalog['concerts'] as $concert) {
+            $artist = $artists[$concert['artist']] ?? null;
+            $venue = $venues[$concert['venue']] ?? null;
+            if (null === $artist || null === $venue) {
+                continue;
             }
-            $output->writeln(\count($events).' événements créés');
-        }
 
-        $prices = array_column($events, 4, 0);
-        foreach ($this->em->getRepository(Event::class)->findBy(['title' => array_keys($prices)]) as $event) {
-            if (0 === $event->getPriceCents()) {
-                $event->setPriceCents($prices[$event->getTitle()]);
+            $startsAt = (new \DateTimeImmutable(
+                $concert['date'].' '.$concert['time'],
+                new \DateTimeZone('Europe/Paris'),
+            ))->setTimezone(new \DateTimeZone('UTC'));
+
+            if ($this->em->getRepository(Event::class)->findOneBy([
+                'artistSlug' => $concert['artist'],
+                'startsAt' => $startsAt,
+                'city' => $concert['city'],
+            ])) {
+                continue;
             }
+
+            $event = (new Event())
+                ->setTitle($artist['name'])
+                ->setDescription(sprintf('%s en concert au %s, %s.', $artist['name'], $venue['name'], $concert['city']))
+                ->setLocation($venue['name'])
+                ->setCapacity($concert['capacity'])
+                ->setRemainingPlaces($concert['capacity'] - $concert['sold'])
+                ->setPriceCents($concert['price'] * 100)
+                ->setStartsAt($startsAt)
+                ->setArtistSlug($concert['artist'])
+                ->setArtistRealName($artist['real'])
+                ->setArtistOrigin($artist['origin'])
+                ->setArtistGenre($artist['genre'])
+                ->setArtistSince($artist['since'])
+                ->setArtistBio($artist['bio'])
+                ->setArtistHits($artist['hits'])
+                ->setArtistPhoto($artist['photo'])
+                ->setArtistPhotoPosition($artist['position'])
+                ->setArtistPhotoCredit($artist['credit']['by'])
+                ->setArtistPhotoCreditUrl($artist['credit']['url'])
+                ->setArtistHue($artist['hue'])
+                ->setBannerImage($artist['banner'])
+                ->setBannerPosition($artist['bannerPosition'])
+                ->setTour($concert['tour'])
+                ->setCity($concert['city'])
+                ->setVenueAddress($venue['address']);
+
+            $this->em->persist($event);
+            ++$created;
         }
 
         $this->em->flush();
+
+        if ($created > 0) {
+            $output->writeln($created.' concerts créés');
+        }
 
         return Command::SUCCESS;
     }
