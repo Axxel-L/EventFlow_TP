@@ -4,6 +4,15 @@ Starter du module **Développement intégré** (BUT 3).
 Le starter fournit le socle technique : une API, un front, une authentification et l'infrastructure.
 Votre travail consiste à **intégrer des briques hétérogènes** (paiement, files de messages, génération de documents, mail...) en suivant les [fiches tickets](docs/tickets/).
 
+![CI](https://shieldcn.dev/github/ci/Axxel-L/EventFlow_TP.svg)
+![GitHub stars](https://shieldcn.dev/github/stars/Axxel-L/EventFlow_TP.svg)
+![Symfony](https://shieldcn.dev/badge/Symfony-7.4-1f2937.svg)
+![Angular](https://shieldcn.dev/badge/Angular-22-dd0031.svg)
+![PostgreSQL](https://shieldcn.dev/badge/PostgreSQL-16-4169e1.svg)
+![RabbitMQ](https://shieldcn.dev/badge/RabbitMQ-4-ff6600.svg)
+![Docker Compose](https://shieldcn.dev/badge/Docker%20Compose-v2-2496ed.svg)
+![Kiri](https://shieldcn.dev/badge/Kiri-macOS%20%7C%20Linux%20%7C%20Windows-111827.svg)
+
 | Brique | Techno | URL en local |
 |---|---|---|
 | Front | Angular 22 | http://localhost:4200 |
@@ -14,11 +23,23 @@ Votre travail consiste à **intégrer des briques hétérogènes** (paiement, fi
 
 Comptes de démo : `user@eventflow.test` et `admin@eventflow.test`, mot de passe `password`.
 
+## Aperçu
+
+<p align="center">
+  <img src="docs/screenshots/events.jpg" alt="Liste des concerts" width="49%" />
+  <img src="docs/screenshots/login.jpg" alt="Page de connexion" width="49%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/help.jpg" alt="Centre d'aide" width="49%" />
+</p>
+
 ---
 
 ## Démarrage
 
 Prérequis : **Git** et **Docker Desktop** (macOS/Windows) ou **Docker Engine + Compose v2** (Linux). Rien d'autre : ni PHP, ni Node, ni Postgres sur votre machine.
+
+**Kiri est cross-platform** : il fonctionne sur macOS, Linux et Windows (beta) et remplace Docker Desktop sur les trois OS avec les mêmes commandes `docker compose` ([docs/kiri.md](docs/kiri.md)).
 
 - **macOS** : Docker Desktop, ou [Kiri](docs/kiri.md).
 - **Linux** : Docker Engine + plugin Compose v2 (`docker compose`), ou [Kiri](docs/kiri.md).
