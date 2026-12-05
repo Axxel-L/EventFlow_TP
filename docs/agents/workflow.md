@@ -46,17 +46,16 @@ Un ticket est terminé quand :
 - `make failed` / `make failed-retry` : file d'échec Messenger.
 - `make reset` : repart de zéro (base comprise).
 
-## Kiri
+## Docker / Kiri
 
-Le moteur local est Kiri, mais les commandes restent `docker compose`. Vérifier :
+Le moteur est `docker compose` ; Kiri n'est qu'une variante macOS. Vérifier :
 
 ```bash
-kiri engine start
-docker context use kiri
-docker version
+docker context show     # default (Linux), desktop-linux (Docker Desktop), kiri (macOS + Kiri)
+docker compose version
 ```
 
-Détails et dépannage : `docs/kiri.md`.
+Sur macOS avec Kiri uniquement : `kiri engine start` puis `docker context use kiri`. Ailleurs, ne pas changer de contexte. Détails : `docs/docker.md` et `docs/kiri.md`.
 
 ## Règles de commit
 

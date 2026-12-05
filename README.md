@@ -18,9 +18,13 @@ Comptes de démo : `user@eventflow.test` et `admin@eventflow.test`, mot de passe
 
 ## Démarrage
 
-Prérequis : **Git** et **Docker Desktop** (ou Docker Engine + Compose v2). Rien d'autre : ni PHP, ni Node, ni Postgres sur votre machine.
+Prérequis : **Git** et **Docker Desktop** (macOS/Windows) ou **Docker Engine + Compose v2** (Linux). Rien d'autre : ni PHP, ni Node, ni Postgres sur votre machine.
 
-> **Variante Kiri** : le moteur [Kiri](docs/kiri.md) expose une API Docker compatible et fonctionne à la place de Docker Desktop, avec les mêmes commandes `docker compose`.
+- **macOS** : Docker Desktop, ou [Kiri](docs/kiri.md) (macOS uniquement).
+- **Linux** : Docker Engine + plugin Compose v2 (`docker compose`).
+- **Windows** : Docker Desktop avec backend WSL 2 ; clonez le dépôt dans WSL.
+
+Commandes par OS, équivalents sans `make` et diagnostic : [docs/docker.md](docs/docker.md).
 
 ```bash
 git clone <url-du-depot> eventflow
@@ -39,6 +43,7 @@ dépendances, clés JWT, attente de la base, migrations, files RabbitMQ, donnée
 - Activez le backend **WSL 2** dans Docker Desktop.
 - Pour de meilleures performances, clonez le dépôt **dans WSL** (`\\wsl$\Ubuntu\home\...`) plutôt que dans `C:\`.
 - Fins de ligne et droits d'exécution : l'image Docker répare elle-même `docker-entrypoint.sh`, et `.gitattributes` force les fins de ligne LF. Récupérez quand même le projet avec **`git clone`** plutôt qu'en ZIP : un ZIP ne permet pas de récupérer les mises à jour (`git pull`) ni de pousser votre travail.
+- `make` est optionnel : sans lui, utilisez les commandes `docker compose` de [docs/docker.md](docs/docker.md) ou `npm run up`. `make perms` est réservé à Linux/WSL (pas de `sudo` en Git Bash).
 
 ### macOS : base de données capricieuse ? Branche `sqlite`
 
@@ -123,7 +128,7 @@ make ci                                  # lint + tests, comme la CI
 - travailler dans **WSL** (recommandé, voir plus haut) : `sudo apt install make` ;
 - ou l'installer pour Git Bash : `winget install ezwinports.make`, puis lancer les commandes depuis **Git Bash** (pas PowerShell).
 
-Sans `make`, toutes les commandes restent utilisables telles quelles (section suivante).
+Sans `make`, toutes les commandes restent utilisables telles quelles (section suivante) ; les équivalents `docker compose` sont listés dans [docs/docker.md](docs/docker.md). `bun run up|down|reset` et `npm run up|down|reset` fonctionnent aussi. `make doctor` diagnostique l'environnement.
 
 ## Commandes utiles
 
@@ -158,10 +163,18 @@ docker compose down -v             # tout supprimer, base comprise (repartir de 
 Swagger UI : http://localhost:8000/api/docs. Appelez `POST /api/login`, copiez le `token`, puis cliquez sur **Authorize**.
 
 ```bash
-TOKEN=$(curl -s -X POST localhost:8000/api/login -H 'Content-Type: application/json' \
-  -d '{"email":"user@eventflow.test","password":"password"}' | jq -r .token)
+TOKEN=$(sh scripts/api-token.sh)
 curl -s localhost:8000/api/events -H "Authorization: Bearer $TOKEN"
 ```
+
+PowerShell :
+
+```powershell
+$TOKEN = ./scripts/api-token.ps1
+Invoke-RestMethod localhost:8000/api/events -Headers @{ Authorization = "Bearer $TOKEN" }
+```
+
+Variables : `API_URL`, `EMAIL`, `PASSWORD`. `scripts/api-token.sh` utilise `jq` s'il est présent, sinon `sed`.
 
 ---
 
@@ -172,11 +185,14 @@ curl -s localhost:8000/api/events -H "Authorization: Bearer $TOKEN"
 | API | PHPUnit + `ApiTestCase` d'API Platform | SQLite jetable (`var/test.db`), recréée à chaque test |
 | Front | Vitest (via `ng test`) | appels HTTP simulés |
 
-La CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) lance trois jobs à chaque push :
+La CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) lance quatre jobs à chaque push :
 
 1. **api** : style PHP, validation de la config Symfony et du mapping Doctrine, tests.
 2. **front** : ESLint + Prettier, tests, build de production.
-3. **smoke** : `docker compose up` sur une machine vierge, puis login, liste des événements, front et envoi d'un mail via RabbitMQ. **C'est exactement la démo finale.** Si ce job est vert, votre projet démarre depuis un clone propre.
+3. **scripts** : `shellcheck`, syntaxe des scripts, `docker compose config`, `make help`, `make doctor --strict`.
+4. **smoke** : `docker compose up` sur une machine vierge, puis login, liste des événements, front et envoi d'un mail via RabbitMQ. **C'est exactement la démo finale.** Si ce job est vert, votre projet démarre depuis un clone propre.
+
+Le job `smoke` tourne uniquement sur Ubuntu ; les parcours Docker Desktop macOS/Windows restent à valider manuellement ([docs/docker.md](docs/docker.md)).
 
 ---
 
@@ -191,3 +207,6 @@ La CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) lance trois jobs à
 | La page Angular ne se recharge pas | La détection de changements par polling peut prendre 2 s. Sinon, `docker compose restart front` |
 | Les mails n'arrivent pas | `docker compose logs worker` et http://localhost:15672 (file `messages`) |
 | Postgres redémarre en boucle (Mac) | Branche `sqlite`, voir plus haut |
+| `kiri: command not found` | Normal hors macOS : Kiri est macOS-only. Utilisez `docker compose` ([docs/docker.md](docs/docker.md)) |
+| `docker context use kiri` échoue | Contexte inexistant : `docker context use default` (Linux) ou `desktop-linux` (Docker Desktop) |
+| `make` ou `awk` introuvable | `make` est optionnel : commandes `docker compose`, `npm run up`, ou [docs/docker.md](docs/docker.md) |

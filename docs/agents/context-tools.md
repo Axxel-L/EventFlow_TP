@@ -41,7 +41,7 @@ Version épinglée : `0.51.3`.
 
 ```bash
 npx --yes --package=@ast-grep/cli@0.51.3 ast-grep --version
-# ou : brew install ast-grep
+# alternatives : brew install ast-grep (macOS) / npm install -g @ast-grep/cli@0.51.3
 ```
 
 Exemples :

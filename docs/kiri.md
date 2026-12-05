@@ -1,4 +1,6 @@
-# Utiliser Kiri à la place de Docker Desktop
+# Utiliser Kiri à la place de Docker Desktop (macOS)
+
+> **macOS uniquement.** Kiri n'existe pas sur Linux ni Windows. Pour Docker Desktop (macOS/Windows) ou Docker Engine (Linux), voir [docker.md](docker.md).
 
 Le starter est prévu pour `docker compose`. **Kiri** expose une API Docker
 compatible : les mêmes commandes fonctionnent, sans Docker Desktop. Ce document

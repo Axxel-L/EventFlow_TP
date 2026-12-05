@@ -49,6 +49,6 @@
 
 ## Infra et secrets
 
-- Kiri fournit l'API Docker : garder `docker compose` et le `Makefile` inchangés.
+- Docker Compose est la seule dépendance runtime ; Kiri n'est qu'une variante macOS. Garder `docker compose` et le `Makefile` inchangés, et fournir l'équivalent `docker compose` quand `make` n'est pas disponible (`docs/docker.md`).
 - Les variables d'environnement de dev sont dans `compose.yaml` et `api/.env` (valeurs non secrètes).
 - Les secrets Stripe vont dans `api/.env.local` et le `.env` racine (ignorés).

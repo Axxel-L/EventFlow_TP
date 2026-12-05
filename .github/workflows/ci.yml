@@ -73,6 +73,28 @@ jobs:
       - run: npm test -- --watch=false
       - run: npm run build
 
+  scripts:
+    name: Scripts + config Docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ShellCheck
+        run: |
+          command -v shellcheck >/dev/null || { sudo apt-get update && sudo apt-get install -y shellcheck; }
+          shellcheck scripts/*.sh
+
+      - name: Syntaxe des scripts
+        run: for f in scripts/*.sh; do bash -n "$f"; done
+
+      - name: Configuration Compose
+        run: docker compose config --quiet
+
+      - name: Aide Make et diagnostic
+        run: |
+          make help
+          make doctor DOCTOR_ARGS=--strict
+
   smoke:
     name: Smoke test (docker compose up)
     runs-on: ubuntu-latest

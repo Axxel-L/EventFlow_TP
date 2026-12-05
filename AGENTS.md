@@ -10,17 +10,19 @@ Billetterie associative (TP) : API Symfony 7.4 + API Platform 5, front Angular 2
 - `docs/agents/testing.md` : PHPUnit, Vitest, tests d'API et pièges.
 - `docs/agents/conventions.md` : conventions PHP/Symfony, Angular, sécurité, asynchrone.
 - `docs/agents/context-tools.md` : repomix, ast-grep, `tools/context_map.py`.
-- `docs/kiri.md` : lancer la stack avec Kiri au lieu de Docker Desktop.
+- `docs/kiri.md` : lancer la stack avec Kiri (macOS uniquement).
+- `docs/docker.md` : Docker Desktop/Engine sur macOS, Linux et Windows, commandes sans `make`.
 
 ## Commandes utiles
 
 - `make up` / `make down` / `make reset` — stack complète.
-- `bun run up` / `bun run down` / `bun run reset` — mêmes commandes via le `package.json` racine.
+- `bun run up` / `bun run down` / `bun run reset` (ou `npm run ...`) — mêmes commandes via le `package.json` racine.
 - `make test` / `make test-api` / `make test-front` — tests.
 - `make lint` / `make ci` — qualité et vérifications locales.
 - `make sf c="debug:router"` / `make entity n=Registration` / `make migration && make migrate`.
 - `make logs s=worker` / `make mail-test` / `make failed`.
-- `docker context use kiri` — les commandes `docker compose` restent inchangées.
+- `make doctor` — diagnostic OS, Docker, contexte, `make`, `awk`, `jq`.
+- macOS + Kiri uniquement : `kiri engine start` puis `docker context use kiri`. Ailleurs, garder le contexte existant (`default` sur Linux, `desktop-linux` avec Docker Desktop) ; les commandes `docker compose` ne changent pas.
 
 ## Commits
 
