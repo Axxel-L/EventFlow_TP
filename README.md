@@ -20,9 +20,9 @@ Comptes de démo : `user@eventflow.test` et `admin@eventflow.test`, mot de passe
 
 Prérequis : **Git** et **Docker Desktop** (macOS/Windows) ou **Docker Engine + Compose v2** (Linux). Rien d'autre : ni PHP, ni Node, ni Postgres sur votre machine.
 
-- **macOS** : Docker Desktop, ou [Kiri](docs/kiri.md) (macOS uniquement).
-- **Linux** : Docker Engine + plugin Compose v2 (`docker compose`).
-- **Windows** : Docker Desktop avec backend WSL 2 ; clonez le dépôt dans WSL.
+- **macOS** : Docker Desktop, ou [Kiri](docs/kiri.md).
+- **Linux** : Docker Engine + plugin Compose v2 (`docker compose`), ou [Kiri](docs/kiri.md).
+- **Windows** : Docker Desktop avec backend WSL 2 (clonez le dépôt dans WSL), ou [Kiri](docs/kiri.md) (beta).
 
 Commandes par OS, équivalents sans `make` et diagnostic : [docs/docker.md](docs/docker.md).
 
@@ -207,6 +207,6 @@ Le job `smoke` tourne uniquement sur Ubuntu ; les parcours Docker Desktop macOS/
 | La page Angular ne se recharge pas | La détection de changements par polling peut prendre 2 s. Sinon, `docker compose restart front` |
 | Les mails n'arrivent pas | `docker compose logs worker` et http://localhost:15672 (file `messages`) |
 | Postgres redémarre en boucle (Mac) | Branche `sqlite`, voir plus haut |
-| `kiri: command not found` | Normal hors macOS : Kiri est macOS-only. Utilisez `docker compose` ([docs/docker.md](docs/docker.md)) |
-| `docker context use kiri` échoue | Contexte inexistant : `docker context use default` (Linux) ou `desktop-linux` (Docker Desktop) |
+| `kiri: command not found` | Kiri non installé ou absent du `PATH` : voir [docs/kiri.md](docs/kiri.md), ou utilisez `docker compose` ([docs/docker.md](docs/docker.md)) |
+| `docker context use kiri` échoue | Contexte absent : Kiri non configuré, ou sur Linux le paquet complet passe par `/var/run/docker.sock`. Sinon `docker context use default` (Linux) ou `desktop-linux` (Docker Desktop) |
 | `make` ou `awk` introuvable | `make` est optionnel : commandes `docker compose`, `npm run up`, ou [docs/docker.md](docs/docker.md) |
