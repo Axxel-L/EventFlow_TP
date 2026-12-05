@@ -37,9 +37,7 @@ fi
 ctx=$(command -v docker >/dev/null 2>&1 && docker context show 2>/dev/null || true)
 if [ -n "$ctx" ]; then
   if [ "$ctx" = "kiri" ] && ! command -v kiri >/dev/null 2>&1; then
-    ko "contexte « kiri » actif mais CLI kiri absente : « docker context use default » (Linux) ou « docker context use desktop-linux »"
-  elif [ "$ctx" = "kiri" ] && [ "$OS" != "macOS" ]; then
-    ko "contexte « kiri » actif hors macOS : « docker context use default » (Linux) ou « docker context use desktop-linux »"
+    ko "contexte « kiri » actif mais CLI kiri absente : installer Kiri, ou « docker context use default » (Linux) / « docker context use desktop-linux » (Docker Desktop)"
   else
     ok "contexte docker : $ctx"
   fi

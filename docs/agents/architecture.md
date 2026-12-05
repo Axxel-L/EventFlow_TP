@@ -7,7 +7,7 @@
 - Données : PostgreSQL 16 (`main`) ou SQLite (branche `sqlite`).
 - Asynchrone : RabbitMQ 4 + Messenger, worker séparé.
 - Mail de dev : Mailpit.
-- Moteur local : Docker Compose (Docker Desktop, Docker Engine ou Kiri sur macOS). Voir `docs/docker.md` et `docs/kiri.md`.
+- Moteur local : Docker Compose (Docker Desktop, Docker Engine, ou Kiri sur macOS/Linux/Windows beta). Voir `docs/docker.md` et `docs/kiri.md`.
 
 ## Trajet d'une requête
 
