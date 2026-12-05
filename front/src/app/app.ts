@@ -1,14 +1,12 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from './core/auth.service';
-import { Brand } from './shared/brand';
 import { Icon } from './shared/icon';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, Brand, Icon],
+  imports: [RouterOutlet, RouterLink, Icon],
   templateUrl: './app.html',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class App {
   protected readonly auth = inject(AuthService);
