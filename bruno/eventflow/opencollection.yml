@@ -38,8 +38,9 @@ request:
         const token = bru.getVar('token');
         const expiresAt = Number(bru.getVar('tokenExpiresAt') || 0);
         const expiresSoon = Date.now() > expiresAt - 60000;
+        const needsLogin = !req.getTags().includes('auth');
 
-        if (!token || owner !== bru.getVar('tokenOwner') || expiresSoon) {
+        if (needsLogin && (!token || owner !== bru.getVar('tokenOwner') || expiresSoon)) {
           const response = await axios.post(`${apiUrl}/login`, { email, password });
           const payload = jwt.decode(response.data.token);
           bru.setVar('token', response.data.token);

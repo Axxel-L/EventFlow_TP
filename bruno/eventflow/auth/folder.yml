@@ -1,0 +1,6 @@
+info:
+  name: Authentification
+  type: folder
+  seq: 0
+  tags:
+    - auth
