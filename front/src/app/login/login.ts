@@ -155,7 +155,8 @@ import { Reveal } from '../shared/reveal';
               Comptes de démonstration
             </p>
             <p class="mt-1.5">
-              user&#64;eventflow.test ou admin&#64;eventflow.test · mot de passe « password »
+              user&#64;eventflow.test, admin&#64;eventflow.test ou scanner&#64;eventflow.test · mot
+              de passe « password »
             </p>
           </div>
         </div>
