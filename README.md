@@ -223,6 +223,8 @@ Invoke-RestMethod localhost:8000/api/events -Headers @{ Authorization = "Bearer 
 
 Variables : `API_URL`, `EMAIL`, `PASSWORD`. `scripts/api-token.sh` utilise `jq` s'il est présent, sinon `sed`.
 
+Collection Bruno prête à l'emploi : [bruno/eventflow](bruno/eventflow/README.md). Le JWT est obtenu automatiquement, avec les environnements `local-user`, `local-admin` et `local-scanner`.
+
 ---
 
 ## Contrôle des billets (PWA)
