@@ -13,6 +13,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class TicketDownloadController
 {
@@ -25,6 +26,7 @@ final class TicketDownloadController
     }
 
     #[Route('/api/me/registrations/{id}/ticket', name: 'ticket_download', methods: ['GET'], requirements: ['id' => '\d+'])]
+    #[IsGranted('ROLE_USER')]
     public function __invoke(int $id): Response
     {
         $user = $this->security->getUser();

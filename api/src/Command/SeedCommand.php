@@ -28,17 +28,24 @@ final class SeedCommand
     public function __invoke(OutputInterface $output): int
     {
         $users = [
-            ['user@eventflow.test', []],
-            ['admin@eventflow.test', ['ROLE_ADMIN']],
+            ['user@eventflow.test', ['ROLE_USER']],
+            ['admin@eventflow.test', ['ROLE_ADMIN', 'ROLE_USER']],
+            ['scanner@eventflow.test', ['ROLE_SCANNER']],
         ];
+        $repository = $this->em->getRepository(User::class);
         foreach ($users as [$email, $roles]) {
-            if ($this->em->getRepository(User::class)->findOneBy(['email' => $email])) {
+            $user = $repository->findOneBy(['email' => $email]);
+            if (null === $user) {
+                $user = (new User($email))->setRoles($roles);
+                $user->setPassword($this->hasher->hashPassword($user, 'password'));
+                $this->em->persist($user);
+                $output->writeln("Utilisateur créé : $email / password");
                 continue;
             }
-            $user = (new User($email))->setRoles($roles);
-            $user->setPassword($this->hasher->hashPassword($user, 'password'));
-            $this->em->persist($user);
-            $output->writeln("Utilisateur créé : $email / password");
+            if ($user->getRoles() !== $roles) {
+                $user->setRoles($roles);
+                $output->writeln("Rôles corrigés : $email");
+            }
         }
 
         $catalog = json_decode((string) file_get_contents(self::CATALOG_FILE), true, 512, \JSON_THROW_ON_ERROR);

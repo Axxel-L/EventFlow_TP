@@ -11,6 +11,7 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -26,6 +27,8 @@ final class RegistrationService
 
     public function register(int $eventId, User $user): Registration
     {
+        $this->assertParticipant($user);
+
         try {
             return $this->em->wrapInTransaction(function () use ($eventId, $user): Registration {
                 $event = $this->findEvent($eventId);
@@ -70,6 +73,8 @@ final class RegistrationService
 
     public function cancel(int $eventId, User $user): void
     {
+        $this->assertParticipant($user);
+
         $this->em->wrapInTransaction(function () use ($eventId, $user): void {
             $event = $this->findEvent($eventId);
             $registration = $this->registrations->findOneForUserAndEvent($user, $event);
@@ -127,6 +132,13 @@ final class RegistrationService
         }
 
         return $event;
+    }
+
+    private function assertParticipant(User $user): void
+    {
+        if (!$user->hasRole('ROLE_USER')) {
+            throw new AccessDeniedHttpException('Seul un participant peut gérer une inscription.');
+        }
     }
 
     /**

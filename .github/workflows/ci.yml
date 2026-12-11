@@ -73,6 +73,11 @@ jobs:
       - run: npm test -- --watch=false
       - run: npm run build
 
+      - name: Artefacts PWA
+        run: |
+          test -f dist/front/browser/manifest.webmanifest
+          test -f dist/front/browser/ngsw-worker.js
+
   scripts:
     name: Scripts + config Docker
     runs-on: ubuntu-latest
@@ -85,7 +90,7 @@ jobs:
           shellcheck scripts/*.sh
 
       - name: Syntaxe des scripts
-        run: for f in scripts/*.sh; do bash -n "$f"; done
+        run: for f in scripts/*.sh; do bash -n "$f" && sh -n "$f"; done
 
       - name: Configuration Compose
         run: docker compose config --quiet
@@ -113,11 +118,24 @@ jobs:
           # Sans token : 401
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/api/events)" = 401
 
-          # Login puis liste des événements
-          TOKEN=$(curl -fsS -X POST http://localhost:8000/api/login \
-            -H 'Content-Type: application/json' \
-            -d '{"email":"user@eventflow.test","password":"password"}' | jq -r .token)
-          curl -fsS http://localhost:8000/api/events -H "Authorization: Bearer $TOKEN" | jq -e '.totalItems > 0'
+          # Login et matrice d'accès participant / scanner / admin
+          status() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+          login() {
+            curl -fsS -X POST http://localhost:8000/api/login \
+              -H 'Content-Type: application/json' \
+              -d "{\"email\":\"$1\",\"password\":\"password\"}" | jq -r .token
+          }
+
+          USER_TOKEN=$(login user@eventflow.test)
+          SCANNER_TOKEN=$(login scanner@eventflow.test)
+          ADMIN_TOKEN=$(login admin@eventflow.test)
+
+          test "$(status http://localhost:8000/api/events -H "Authorization: Bearer $USER_TOKEN")" = 200
+          test "$(status http://localhost:8000/api/events -H "Authorization: Bearer $SCANNER_TOKEN")" = 403
+          test "$(status http://localhost:8000/api/organizer/stats -H "Authorization: Bearer $USER_TOKEN")" = 403
+          test "$(status http://localhost:8000/api/organizer/stats -H "Authorization: Bearer $SCANNER_TOKEN")" = 200
+          test "$(status http://localhost:8000/api/organizer/stats -H "Authorization: Bearer $ADMIN_TOKEN")" = 200
+          curl -fsS http://localhost:8000/api/events -H "Authorization: Bearer $USER_TOKEN" | jq -e '.totalItems > 0'
 
           # Le front répond (le premier build Angular peut prendre un moment)
           for i in $(seq 1 60); do curl -fsS http://localhost:4200 | grep -q '<app-root>' && break; sleep 2; done
@@ -131,6 +149,9 @@ jobs:
           done
           echo "Le mail n'est jamais arrivé dans Mailpit" >&2
           exit 1
+
+      - name: Concurrence du contrôle des billets
+        run: sh scripts/checkin-concurrency.sh
 
       - name: Logs en cas d'échec
         if: failure()

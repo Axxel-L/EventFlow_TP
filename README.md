@@ -21,7 +21,23 @@ Votre travail consiste à **intégrer des briques hétérogènes** (paiement, fi
 | File de messages | RabbitMQ 4 | http://localhost:15672 (guest / guest) |
 | Boîte mail de dev | Mailpit | http://localhost:8025 |
 
-Comptes de démo : `user@eventflow.test` et `admin@eventflow.test`, mot de passe `password`.
+Comptes de démo : `user@eventflow.test` (participant), `admin@eventflow.test` et `scanner@eventflow.test` (compte organisation : statistiques + contrôle), mot de passe `password`.
+
+## Comptes et permissions
+
+| Compte | Rôles stockés | Accès |
+|---|---|---|
+| `user@eventflow.test` | `ROLE_USER` | Lister les concerts, s'inscrire, annuler, télécharger son billet |
+| `scanner@eventflow.test` | `ROLE_SCANNER` | Statistiques `/statistiques` et contrôle `/controle` uniquement |
+| `admin@eventflow.test` | `ROLE_ADMIN`, `ROLE_USER` | Gestion des concerts, statistiques, contrôle et parcours participant |
+
+Le compte scanner est un **compte organisation** : il ne peut ni lister les concerts, ni réserver, ni annuler une inscription, ni télécharger un billet. `ROLE_USER` est désormais un rôle participant explicite ; il n'est plus ajouté automatiquement à tous les comptes.
+
+Après un changement de rôles (mise à jour, migration, seed), **déconnectez-vous puis reconnectez-vous** : un ancien JWT conserve ses rôles jusqu'à son expiration.
+
+### Statistiques organisation
+
+`GET /api/organizer/stats` (JWT `ROLE_SCANNER` ou `ROLE_ADMIN`) renvoie uniquement des agrégats : événements, inscriptions confirmées et en attente, billets émis et contrôlés, taux de contrôle, dernier scan. Aucune donnée personnelle ni UUID de billet. Le front expose la page `/statistiques`, chargée à la demande et protégée par `scannerGuard`.
 
 ## Aperçu
 
@@ -109,18 +125,28 @@ flowchart LR
 ```
 api/
   src/Entity/Event.php            seule entité métier (+ règles d'accès API Platform)
+  src/Entity/Ticket.php           billet, UUID du QR, état du contrôle
   src/Entity/User.php             utilisateur (non exposé dans l'API)
   src/Command/SeedCommand.php     données de démo (app:seed)
   src/Command/MailTestCommand.php test de la chaîne mail asynchrone
   src/Controller/HealthController.php   /health : à enrichir (robustesse)
+  src/Controller/TicketCheckInController.php  POST /api/tickets/{uuid}/check-in
+  src/Controller/OrganizerStatsController.php GET /api/organizer/stats
+  src/Ticket/TicketCheckInService.php  validation atomique, idempotence, 200/409/404
+  src/Service/OrganizerStatsService.php agrégats sans N+1 pour le compte organisation
   config/packages/security.yaml   firewalls JWT
   config/packages/messenger.yaml  files async / failed, routage des messages
   migrations/                     migrations Doctrine
   tests/Api/                      tests d'API (exemple à imiter)
 front/
-  src/app/core/                   AuthService, intercepteur JWT, guard
+  src/app/core/                   AuthService, intercepteur JWT, guards participant/scanner
+  src/app/checkin/                page /controle, caméra, file IndexedDB, synchronisation
+  src/app/stats/                  page /statistiques et service d'agrégats
   src/app/events/                 liste des événements
   src/app/login/                  page de connexion
+  ngsw-config.json                cache du service worker (jamais /api)
+  serve-pwa.mjs                   serveur du build PWA + proxy /api
+scripts/checkin-concurrency.sh    preuve de concurrence du contrôle
 docs/tickets/                     ce que vous devez construire
 .github/workflows/ci.yml          pipeline CI
 compose.yaml                      tous les services
@@ -199,6 +225,79 @@ Variables : `API_URL`, `EMAIL`, `PASSWORD`. `scripts/api-token.sh` utilise `jq` 
 
 ---
 
+## Contrôle des billets (PWA)
+
+Le compte `scanner@eventflow.test` (mot de passe `password`) ouvre `/controle` : caméra, lecture du QR du billet, résultat « valide », « déjà utilisé » ou « inconnu ». Le rôle est global (`ROLE_SCANNER`) ; `ROLE_ADMIN` est aussi autorisé et `ROLE_USER` est refusé.
+
+L'API `POST /api/tickets/{uuid}/check-in` est synchrone et atomique : un billet ne peut être validé qu'une fois. Un rejeu avec le même `scanId` répond `200 valid` avec `idempotent: true`, un autre scan répond `409 already_used` avec l'heure du premier scan, un UUID absent ou annulé répond `404 unknown`. La réponse ne contient aucune donnée personnelle du participant.
+
+### Obtenir un billet de démonstration
+
+Les concerts du seed sont payants : créez un événement gratuit, puis inscrivez `user@eventflow.test`.
+
+```bash
+API=http://localhost:8000/api
+ADMIN_TOKEN=$(EMAIL=admin@eventflow.test sh scripts/api-token.sh)
+USER_TOKEN=$(EMAIL=user@eventflow.test sh scripts/api-token.sh)
+EVENT_ID=$(curl -fsS -X POST "$API/events" \
+  -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -H 'Content-Type: application/ld+json' \
+  -d '{"title":"Démo contrôle","location":"Entrée","capacity":50,"priceCents":0,"startsAt":"2030-01-01T20:00:00+00:00"}' \
+  | jq -r .id)
+curl -fsS -X POST "$API/events/$EVENT_ID/registrations" -H "Authorization: Bearer $USER_TOKEN"
+```
+
+Connectez-vous ensuite en `user@eventflow.test`, ouvrez la page Concerts et cliquez « Télécharger mon billet » : le PDF contient le QR code.
+
+### Servir la PWA et tester sur téléphone
+
+La caméra exige un contexte sécurisé : `localhost` est autorisé, une IP du réseau local ne l'est pas.
+
+```bash
+cd front
+npm ci
+npm run build
+npm run start:pwa
+```
+
+Le build de production est servi sur http://localhost:4300 et `/api` est relayé vers `http://localhost:8000` (variable `API_URL` pour changer de cible). Sans Node local :
+
+```bash
+docker compose run --rm -p 4300:4300 -e PORT=4300 -e API_URL=http://api:8000 front \
+  sh -c "npm run build && npm run start:pwa"
+```
+
+Exposez ensuite le port 4300 en HTTPS avec un tunnel, par exemple :
+
+```bash
+cloudflared tunnel --url http://localhost:4300
+# ou : ngrok http 4300
+```
+
+Ouvrez l'URL HTTPS sur le téléphone, connectez-vous en `scanner@eventflow.test`, puis « Contrôle ». Le bouton « Activer la caméra » est indispensable : iOS exige un geste utilisateur.
+
+`ng serve` (port 4200) ne sert pas le service worker : il ne permet ni l'installation ni le test hors-ligne. Utilisez toujours le build de production ci-dessus. Le service worker n'est actif qu'en production (`provideServiceWorker` désactivé en dev) et ne met jamais en cache `/api` ni les requêtes authentifiées.
+
+### Scénario de démonstration
+
+1. Téléphone A (scanner) : scanner le QR du billet -> « Billet valide », heure affichée.
+2. Scanner une seconde fois -> « Billet déjà utilisé » avec l'heure du premier scan.
+3. Activer le mode avion, scanner un billet -> « En attente de synchronisation ». Le compteur de scans en attente augmente.
+4. Revenir en ligne, appuyer sur « Synchroniser » -> résumé (validés, conflits, inconnus, erreurs). La synchronisation est **manuelle** : l'événement `online` met à jour l'interface et active le bouton, mais n'envoie jamais les scans automatiquement.
+5. Deux téléphones hors ligne qui scannent le même billet : le premier qui synchronise obtient « valide », l'autre « déjà utilisé » (409). C'est la limite assumée du hors-ligne.
+
+En cas de token expiré, un `401` déconnecte et renvoie vers `/login` (intercepteur). Les scans en attente sont conservés par compte scanner et rejoués après reconnexion avec le même `scanId` : un rejeu réseau reste `200 valid` idempotent.
+
+### Preuve de concurrence
+
+```bash
+CONCURRENCY=10 sh scripts/checkin-concurrency.sh
+```
+
+Le script démarre la stack, crée un événement gratuit, inscrit `user@eventflow.test`, puis envoie N scans simultanés avec des `scanId` distincts. Il vérifie exactement un `200`, N-1 `409` et une seule ligne `checked_in_at` non nulle en base.
+
+---
+
 ## Tests et CI
 
 | | Outil | Base utilisée |
@@ -209,9 +308,9 @@ Variables : `API_URL`, `EMAIL`, `PASSWORD`. `scripts/api-token.sh` utilise `jq` 
 La CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) lance quatre jobs à chaque push :
 
 1. **api** : style PHP, validation de la config Symfony et du mapping Doctrine, tests.
-2. **front** : ESLint + Prettier, tests, build de production.
+2. **front** : ESLint + Prettier, tests, build de production, présence des artefacts PWA (`manifest.webmanifest`, `ngsw-worker.js`).
 3. **scripts** : `shellcheck`, syntaxe des scripts, `docker compose config`, `make help`, `make doctor --strict`.
-4. **smoke** : `docker compose up` sur une machine vierge, puis login, liste des événements, front et envoi d'un mail via RabbitMQ. **C'est exactement la démo finale.** Si ce job est vert, votre projet démarre depuis un clone propre.
+4. **smoke** : `docker compose up` sur une machine vierge, puis login, liste des événements, front, envoi d'un mail via RabbitMQ et preuve de concurrence du contrôle des billets (`scripts/checkin-concurrency.sh`). **C'est exactement la démo finale.** Si ce job est vert, votre projet démarre depuis un clone propre.
 
 Le job `smoke` tourne uniquement sur Ubuntu ; les parcours Docker Desktop macOS/Windows restent à valider manuellement ([docs/docker.md](docs/docker.md)).
 

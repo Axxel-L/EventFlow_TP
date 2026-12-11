@@ -21,4 +21,16 @@ class TicketRepository extends ServiceEntityRepository
     {
         return $this->findOneBy(['registration' => $registration]);
     }
+
+    public function findOneByUuidWithEvent(string $uuid): ?Ticket
+    {
+        return $this->createQueryBuilder('ticket')
+            ->addSelect('registration', 'event')
+            ->join('ticket.registration', 'registration')
+            ->join('registration.event', 'event')
+            ->where('ticket.uuid = :uuid')
+            ->setParameter('uuid', $uuid)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
 }

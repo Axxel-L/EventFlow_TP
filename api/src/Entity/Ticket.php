@@ -27,6 +27,19 @@ class Ticket
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $checkedInAt = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $checkInRecordedAt = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?User $checkedInBy = null;
+
+    #[ORM\Column(length: 36, nullable: true)]
+    private ?string $checkInScanId = null;
+
     public function __construct(Registration $registration)
     {
         $this->registration = $registration;
@@ -52,5 +65,58 @@ class Ticket
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function isCheckedIn(): bool
+    {
+        return null !== $this->checkedInAt;
+    }
+
+    public function getCheckedInAt(): ?\DateTimeImmutable
+    {
+        return $this->checkedInAt;
+    }
+
+    public function setCheckedInAt(?\DateTimeImmutable $checkedInAt): static
+    {
+        $this->checkedInAt = $checkedInAt;
+
+        return $this;
+    }
+
+    public function getCheckInRecordedAt(): ?\DateTimeImmutable
+    {
+        return $this->checkInRecordedAt;
+    }
+
+    public function setCheckInRecordedAt(?\DateTimeImmutable $checkInRecordedAt): static
+    {
+        $this->checkInRecordedAt = $checkInRecordedAt;
+
+        return $this;
+    }
+
+    public function getCheckedInBy(): ?User
+    {
+        return $this->checkedInBy;
+    }
+
+    public function setCheckedInBy(?User $checkedInBy): static
+    {
+        $this->checkedInBy = $checkedInBy;
+
+        return $this;
+    }
+
+    public function getCheckInScanId(): ?string
+    {
+        return $this->checkInScanId;
+    }
+
+    public function setCheckInScanId(?string $checkInScanId): static
+    {
+        $this->checkInScanId = $checkInScanId;
+
+        return $this;
     }
 }

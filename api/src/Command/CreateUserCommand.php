@@ -33,7 +33,7 @@ final class CreateUserCommand
             return Command::SUCCESS;
         }
 
-        $user = new User($email);
+        $user = (new User($email))->setRoles(['ROLE_USER']);
         $user->setPassword($this->hasher->hashPassword($user, $password));
         $this->em->persist($user);
         $this->em->flush();
