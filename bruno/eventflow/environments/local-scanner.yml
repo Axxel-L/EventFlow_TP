@@ -1,0 +1,13 @@
+name: local-scanner
+description: Scanner seed — réservé aux futurs endpoints de contrôle
+variables:
+  - name: apiUrl
+    value: http://localhost:8000/api
+    description: API directe FrankenPHP
+  - name: profile
+    value: scanner
+  - name: email
+    value: scanner@eventflow.test
+  - name: password
+    value: password
+    description: Mot de passe de démonstration
