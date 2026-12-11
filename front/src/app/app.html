@@ -20,13 +20,18 @@
 
       @if (auth.isAuthenticated()) {
         <nav class="ml-2 hidden items-center md:flex" aria-label="Navigation principale">
-          <lg-navbar tone="light">
-            <a routerLink="/events" aria-current="page">Concerts</a>
-            <a routerLink="/aide">Aide</a>
-            @if (auth.isScanner()) {
+          @if (auth.isScanner()) {
+            <lg-navbar tone="light">
+              <a routerLink="/events" aria-current="page">Concerts</a>
+              <a routerLink="/aide">Aide</a>
               <a routerLink="/controle">Contrôle</a>
-            }
-          </lg-navbar>
+            </lg-navbar>
+          } @else {
+            <lg-navbar tone="light">
+              <a routerLink="/events" aria-current="page">Concerts</a>
+              <a routerLink="/aide">Aide</a>
+            </lg-navbar>
+          }
         </nav>
 
         <div class="ml-auto flex items-center gap-1.5 sm:gap-2">
