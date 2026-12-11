@@ -174,7 +174,7 @@ final class TicketCheckInTest extends ApiTestCase
         $this->createUser('alice@eventflow.test');
         $event = $this->createEvent();
         $ticket = $this->issueTicket((int) $event->getId());
-        $admin = $this->createUser('admin@eventflow.test', 'password', ['ROLE_ADMIN']);
+        $admin = $this->createUser('admin@eventflow.test', 'password', ['ROLE_ADMIN', 'ROLE_USER']);
 
         $client = $this->scan($admin, $ticket->getUuid(), Uuid::v4()->toRfc4122(), $this->now());
 

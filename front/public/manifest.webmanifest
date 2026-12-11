@@ -46,6 +46,18 @@
           "type": "image/png"
         }
       ]
+    },
+    {
+      "name": "Statistiques organisation",
+      "short_name": "Statistiques",
+      "url": "/statistiques",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

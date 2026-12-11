@@ -25,9 +25,16 @@ export class AuthService {
   readonly isAuthenticated = computed(() => this.payload() !== null);
   readonly email = computed(() => this.payload()?.username ?? null);
   readonly isAdmin = computed(() => this.payload()?.roles.includes('ROLE_ADMIN') ?? false);
+  readonly isParticipant = computed(() => this.payload()?.roles.includes('ROLE_USER') ?? false);
   readonly isScanner = computed(() => {
     const roles = this.payload()?.roles ?? [];
     return roles.includes('ROLE_SCANNER') || roles.includes('ROLE_ADMIN');
+  });
+  readonly homeRoute = computed(() => {
+    if (this.isParticipant()) {
+      return '/events';
+    }
+    return this.isScanner() ? '/controle' : '/login';
   });
 
   login(email: string, password: string): Observable<{ token: string }> {

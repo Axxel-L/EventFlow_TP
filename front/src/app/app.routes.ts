@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/auth.guard';
+import { participantGuard } from './core/participant.guard';
 import { scannerGuard } from './core/scanner.guard';
 
 export const routes: Routes = [
@@ -16,13 +16,19 @@ export const routes: Routes = [
   {
     path: 'events',
     loadComponent: () => import('./events/event-list').then((m) => m.EventList),
-    canActivate: [authGuard],
+    canActivate: [participantGuard],
     title: 'Concerts · EventFlow',
+  },
+  {
+    path: 'statistiques',
+    loadComponent: () => import('./stats/stats').then((m) => m.Stats),
+    canActivate: [scannerGuard],
+    title: 'Statistiques · EventFlow',
   },
   {
     path: 'controle',
     loadComponent: () => import('./checkin/checkin').then((m) => m.Checkin),
-    canActivate: [authGuard, scannerGuard],
+    canActivate: [scannerGuard],
     title: 'Contrôle · EventFlow',
   },
   { path: '', pathMatch: 'full', redirectTo: 'events' },

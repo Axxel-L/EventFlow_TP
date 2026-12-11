@@ -155,8 +155,13 @@ import { Reveal } from '../shared/reveal';
               Comptes de démonstration
             </p>
             <p class="mt-1.5">
-              user&#64;eventflow.test, admin&#64;eventflow.test ou scanner&#64;eventflow.test · mot
-              de passe « password »
+              user&#64;eventflow.test (participant), admin&#64;eventflow.test ou
+              scanner&#64;eventflow.test (compte organisation : statistiques et contrôle uniquement,
+              sans réservation) · mot de passe « password »
+            </p>
+            <p class="mt-1.5 font-medium text-ink">
+              Après un changement de rôles, déconnectez-vous puis reconnectez-vous pour obtenir un
+              jeton à jour.
             </p>
           </div>
         </div>
@@ -183,8 +188,8 @@ export class Login {
 
     this.auth.login(email, password).subscribe({
       next: () => {
-        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') ?? '/events';
-        this.router.navigateByUrl(returnUrl);
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        this.router.navigateByUrl(returnUrl ?? this.auth.homeRoute());
       },
       error: (err: { status?: number }) => {
         this.loading.set(false);

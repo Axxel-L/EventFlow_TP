@@ -21,7 +21,7 @@
 
 ## Trajet du contrôle des billets
 
-1. Le bénévole ouvre `/controle` (route lazy, guards `authGuard` + `scannerGuard`).
+1. Le bénévole ouvre `/controle` (route lazy, guard `scannerGuard` qui gère aussi l'authentification).
 2. La page demande la caméra après un geste utilisateur (`getUserMedia`, `facingMode: environment`).
 3. La lecture utilise `BarcodeDetector` si disponible, sinon `@zxing/browser` chargé dynamiquement.
 4. L'UUID est extrait du QR (UUID brut ou dernier segment d'une URL) ; tout autre contenu est ignoré sans appel API.
@@ -33,9 +33,22 @@
 
 La synchronisation est volontairement manuelle : l'écouteur `online` ne fait que rafraîchir l'interface et le compteur. Deux téléphones hors ligne peuvent scanner le même billet ; le premier qui synchronise gagne, l'autre reçoit `409`.
 
+## Rôles et statistiques organisation
+
+- `ROLE_USER` est un rôle participant explicite, stocké en base. `User::getRoles()` ne l'ajoute plus implicitement.
+- Participant : `ROLE_USER` (concerts, inscription, annulation, téléchargement du billet).
+- Scanner : `ROLE_SCANNER` seul (statistiques + contrôle), jamais `ROLE_USER`.
+- Admin : `ROLE_ADMIN` + `ROLE_USER` (gestion, statistiques, contrôle et parcours participant).
+- La migration de données `Version20261211113000` normalise les anciens comptes (`[]` → `ROLE_USER`, `ROLE_ADMIN` → `ROLE_ADMIN` + `ROLE_USER`) et retire `ROLE_USER` d'un éventuel scanner. Le seed corrige les comptes de démo à chaque démarrage, sans réinitialiser leur mot de passe.
+- Un JWT émis avant la migration conserve ses anciens rôles jusqu'à expiration : il faut se reconnecter avec le compte scanner.
+
+`GET /api/organizer/stats` est une route read-only protégée par `IsGranted` (`ROLE_SCANNER` ou `ROLE_ADMIN`). `OrganizerStatsService` fait trois requêtes agrégées (événements, inscriptions par statut, billets/contrôles), fusionne en PHP par `eventId`, trie les événements à venir par date croissante puis les passés par date décroissante, et renvoie uniquement des compteurs et des taux. Aucune PII, aucun UUID de billet, aucun cache API.
+
+Côté front, `/statistiques` est lazy, protégée par `scannerGuard`, et n'appelle l'API que sur le réseau. `participantGuard` protège `/events` ; un scanner pur y est redirigé vers `/controle`, un anonyme vers `/login`.
+
 ## PWA et hors-ligne
 
-- `front/public/manifest.webmanifest` : nom, icônes 192/512 et maskable, `start_url: /events`, raccourci `/controle`.
+- `front/public/manifest.webmanifest` : nom, icônes 192/512 et maskable, `start_url: /events`, raccourcis `/controle` et `/statistiques`.
 - `front/ngsw-config.json` : app shell, JS/CSS (y compris le chunk lazy `/controle`) et assets en `prefetch` ; aucun `dataGroup`, donc aucune réponse `/api` mise en cache.
 - `front/src/app/app.config.ts` : `provideServiceWorker('ngsw-worker.js', { enabled: !isDevMode(), ... })` : le service worker n'existe qu'en production.
 - `front/serve-pwa.mjs` (`npm run start:pwa`) : sert `dist/front/browser`, relaie `/api` vers l'API et applique le fallback SPA.
@@ -65,6 +78,8 @@ Conséquences à connaître :
 | `api/src/Entity/User.php` | Utilisateur JWT, non exposé par API Platform. |
 | `api/src/Entity/Ticket.php` | Billet, UUID du QR, `checkedInAt`, scanner, `checkInScanId`. |
 | `api/src/Controller/TicketCheckInController.php` | Route de contrôle, sécurité scanner/admin, mapping 200/409/404. |
+| `api/src/Controller/OrganizerStatsController.php` | `GET /api/organizer/stats`, sécurité scanner/admin. |
+| `api/src/Service/OrganizerStatsService.php` | Agrégats portables PostgreSQL/SQLite, sans N+1 ni PII. |
 | `api/src/Ticket/TicketCheckInService.php` | Mise à jour atomique, idempotence, garde inscription confirmée. |
 | `api/src/Service/RegistrationService.php` | Règles d'inscription/annulation, transaction, verrou pessimiste et jauge. |
 | `api/src/State/` | Processors API Platform pour l'inscription et l'annulation. |
@@ -78,8 +93,9 @@ Conséquences à connaître :
 | `api/migrations/` | Migrations Doctrine (à commiter). |
 | `api/tests/Api/ApiTestCase.php` | Base SQLite jetable + helpers d'authentification. |
 | `api/tests/Api/EventTest.php` | Exemple de test d'API à imiter. |
-| `front/src/app/core/` | `AuthService`, intercepteur JWT, guards `authGuard`/`scannerGuard`. |
+| `front/src/app/core/` | `AuthService`, intercepteur JWT, guards `authGuard`/`participantGuard`/`scannerGuard`. |
 | `front/src/app/checkin/` | Page `/controle`, file IndexedDB, service de scan/synchronisation. |
+| `front/src/app/stats/` | Page `/statistiques`, service d'agrégats et états hors-ligne/erreur. |
 | `front/src/app/events/` | Liste des événements et `EventService`. |
 | `front/src/app/login/` | Page de connexion. |
 | `front/ngsw-config.json` | Cache PWA (app shell et chunks, jamais `/api`). |
@@ -93,7 +109,7 @@ Conséquences à connaître :
 - `Event` : `title`, `description`, `startsAt`, `location`, `capacity`, `remainingPlaces` (compteur maintenu dans la même transaction que l'inscription).
 - `Registration` : `user`, `event`, `status` (`confirmed`, `pending_payment` prévu pour le ticket 2), `createdAt` ; unicité `(user, event)` en base.
 - `Ticket` : `uuid` (contenu du QR), `registration` (OneToOne, cascade), `createdAt`, `checkedInAt` (heure du premier scan, source de vérité), `checkInRecordedAt` (heure serveur), `checkedInBy` (`ON DELETE SET NULL`) et `checkInScanId` (idempotence). Pas d'entité `CheckIn` séparée.
-- `User` : `email`, `roles`, `password`, non exposé dans l'API ; `ROLE_SCANNER` est global, `ROLE_ADMIN` peut aussi contrôler.
+- `User` : `email`, `roles` explicites, `password`, non exposé dans l'API ; `ROLE_SCANNER` est global, `ROLE_USER` est participant, `ROLE_ADMIN` peut aussi contrôler et conserver le parcours participant.
 
 ## Où intervenir
 

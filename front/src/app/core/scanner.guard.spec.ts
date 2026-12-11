@@ -58,7 +58,7 @@ describe('scannerGuard', () => {
   });
 
   it('autorise ROLE_ADMIN', () => {
-    localStorage.setItem('eventflow.token', token(['ROLE_ADMIN']));
+    localStorage.setItem('eventflow.token', token(['ROLE_ADMIN', 'ROLE_USER']));
 
     expect(runGuard()).toBe(true);
   });

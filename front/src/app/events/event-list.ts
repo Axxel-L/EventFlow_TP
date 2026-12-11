@@ -9,8 +9,9 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { AuthService } from '../core/auth.service';
 import { Icon } from '../shared/icon';
 import { Reveal } from '../shared/reveal';
 import { EventItem, EventService } from './event.service';
@@ -627,6 +628,8 @@ export class EventList implements OnDestroy {
   private readonly eventService = inject(EventService);
   private readonly registrationService = inject(RegistrationService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
   private readonly euro = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
   private readonly number = new Intl.NumberFormat('fr-FR');
   private readonly month = new Intl.DateTimeFormat('fr-FR', { month: 'short' });
@@ -1011,7 +1014,23 @@ export class EventList implements OnDestroy {
           this.closeEvent();
         }
       },
-      error: () => this.error.set("Impossible de charger les concerts. L'API est-elle démarrée ?"),
+      error: (failure: unknown) => {
+        if (failure instanceof HttpErrorResponse && failure.status === 403) {
+          if (this.auth.isScanner()) {
+            this.router.navigateByUrl('/controle');
+            return;
+          }
+          if (!this.auth.isParticipant()) {
+            this.router.navigate(['/login'], { queryParams: { returnUrl: '/events' } });
+            return;
+          }
+        }
+        if (failure instanceof HttpErrorResponse && failure.status === 0) {
+          this.error.set("Impossible de joindre l'API. Vérifiez que la stack est démarrée.");
+          return;
+        }
+        this.error.set(apiErrorMessage(failure, 'Impossible de charger les concerts.'));
+      },
     });
   }
 
