@@ -10,7 +10,7 @@ Collection [OpenCollection YAML](https://docs.usebruno.com/opencollection-yaml/o
 
 ## Ouvrir la collection
 
-Dans Bruno : **Open Collection** puis sélectionner ce dossier `bruno/eventflow`.
+Dans Bruno : **Open Collection** puis sélectionner ce dossier `bruno/eventflow`, et choisir un environnement dans le sélecteur en haut à droite. Sans environnement sélectionné, la collection utilise `local-user` par défaut.
 
 Le token n'est jamais à coller : un script de collection appelle `POST /api/login` avant la première requête, puis renouvelle le JWT quand il expire. Le token reste en mémoire (variable runtime) et n'est pas écrit dans le dépôt.
 
