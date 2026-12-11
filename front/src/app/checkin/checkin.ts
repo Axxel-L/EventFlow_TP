@@ -178,161 +178,161 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
         </p>
       }
 
-      @if (result(); as result) {
-        <section
-          class="mt-5 rounded-[26px] border p-5 shadow-glass"
-          [class]="tone(result)"
-          aria-live="polite"
-        >
-          @switch (result.status) {
-            @case ('valid') {
-              <div class="flex items-start gap-3">
-                <span
-                  class="grid size-10 flex-none place-items-center rounded-full bg-emerald-600 text-white"
-                >
-                  <app-icon name="check" class="size-5" />
-                </span>
-                <div class="min-w-0">
-                  <p class="text-xs font-bold uppercase tracking-[0.12em]">Billet valide</p>
-                  @if (result.idempotent) {
-                    <p class="mt-1 text-sm">Même scan déjà enregistré : aucun doublon créé.</p>
-                  }
-                  @if (result.event; as event) {
-                    <p class="mt-2 text-lg font-semibold leading-tight">{{ event.title }}</p>
-                    @if (event.startsAt) {
-                      <p class="mt-1 text-sm">
-                        {{ event.startsAt | date: 'dd/MM/yyyy HH:mm' }}
+      <div aria-live="polite">
+        @if (result(); as result) {
+          <section class="mt-5 rounded-[26px] border p-5 shadow-glass" [class]="tone(result)">
+            @switch (result.status) {
+              @case ('valid') {
+                <div class="flex items-start gap-3">
+                  <span
+                    class="grid size-10 flex-none place-items-center rounded-full bg-emerald-600 text-white"
+                  >
+                    <app-icon name="check" class="size-5" />
+                  </span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold uppercase tracking-[0.12em]">Billet valide</p>
+                    @if (result.idempotent) {
+                      <p class="mt-1 text-sm">Même scan déjà enregistré : aucun doublon créé.</p>
+                    }
+                    @if (result.event; as event) {
+                      <p class="mt-2 text-lg font-semibold leading-tight">{{ event.title }}</p>
+                      @if (event.startsAt) {
+                        <p class="mt-1 text-sm">
+                          {{ event.startsAt | date: 'dd/MM/yyyy HH:mm' }}
+                        </p>
+                      }
+                    }
+                    @if (result.checkedInAt) {
+                      <p class="mt-2 text-sm">
+                        Validé le {{ result.checkedInAt | date: 'dd/MM/yyyy HH:mm' }}
                       </p>
                     }
-                  }
-                  @if (result.checkedInAt) {
+                  </div>
+                </div>
+              }
+              @case ('already_used') {
+                <div class="flex items-start gap-3">
+                  <span
+                    class="grid size-10 flex-none place-items-center rounded-full bg-amber-500 text-white"
+                  >
+                    <app-icon name="clock" class="size-5" />
+                  </span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold uppercase tracking-[0.12em]">Billet déjà utilisé</p>
+                    @if (result.event; as event) {
+                      <p class="mt-2 text-lg font-semibold leading-tight">{{ event.title }}</p>
+                    }
+                    @if (result.firstCheckedInAt) {
+                      <p class="mt-1 text-sm">
+                        Premier scan le {{ result.firstCheckedInAt | date: 'dd/MM/yyyy HH:mm' }}
+                      </p>
+                    }
+                  </div>
+                </div>
+              }
+              @case ('unknown') {
+                <div class="flex items-start gap-3">
+                  <span
+                    class="grid size-10 flex-none place-items-center rounded-full bg-rose-600 text-white"
+                  >
+                    <app-icon name="x-mark" class="size-5" />
+                  </span>
+                  <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.12em]">Billet inconnu</p>
                     <p class="mt-2 text-sm">
-                      Validé le {{ result.checkedInAt | date: 'dd/MM/yyyy HH:mm' }}
+                      QR non reconnu, billet annulé ou inscription non confirmée.
                     </p>
-                  }
+                  </div>
                 </div>
-              </div>
-            }
-            @case ('already_used') {
-              <div class="flex items-start gap-3">
-                <span
-                  class="grid size-10 flex-none place-items-center rounded-full bg-amber-500 text-white"
-                >
-                  <app-icon name="clock" class="size-5" />
-                </span>
-                <div class="min-w-0">
-                  <p class="text-xs font-bold uppercase tracking-[0.12em]">Billet déjà utilisé</p>
-                  @if (result.event; as event) {
-                    <p class="mt-2 text-lg font-semibold leading-tight">{{ event.title }}</p>
-                  }
-                  @if (result.firstCheckedInAt) {
-                    <p class="mt-1 text-sm">
-                      Premier scan le {{ result.firstCheckedInAt | date: 'dd/MM/yyyy HH:mm' }}
+              }
+              @case ('pending') {
+                <div class="flex items-start gap-3">
+                  <span
+                    class="grid size-10 flex-none place-items-center rounded-full bg-sky-500 text-white"
+                  >
+                    <app-icon name="clock" class="size-5" />
+                  </span>
+                  <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.12em]">
+                      En attente de synchronisation
                     </p>
-                  }
+                    <p class="mt-2 text-sm">
+                      {{ result.message ?? 'Le scan sera vérifié à la synchronisation.' }}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            }
-            @case ('unknown') {
-              <div class="flex items-start gap-3">
-                <span
-                  class="grid size-10 flex-none place-items-center rounded-full bg-rose-600 text-white"
-                >
-                  <app-icon name="x-mark" class="size-5" />
-                </span>
-                <div>
-                  <p class="text-xs font-bold uppercase tracking-[0.12em]">Billet inconnu</p>
-                  <p class="mt-2 text-sm">
-                    QR non reconnu, billet annulé ou inscription non confirmée.
-                  </p>
+              }
+              @case ('invalid') {
+                <div class="flex items-start gap-3">
+                  <span
+                    class="grid size-10 flex-none place-items-center rounded-full bg-rose-600 text-white"
+                  >
+                    <app-icon name="exclamation-triangle" class="size-5" />
+                  </span>
+                  <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.12em]">Scan refusé</p>
+                    <p class="mt-2 text-sm">
+                      Le serveur a refusé ce scan. Il ne sera pas réessayé.
+                    </p>
+                  </div>
                 </div>
-              </div>
-            }
-            @case ('pending') {
-              <div class="flex items-start gap-3">
-                <span
-                  class="grid size-10 flex-none place-items-center rounded-full bg-sky-500 text-white"
-                >
-                  <app-icon name="clock" class="size-5" />
-                </span>
-                <div>
-                  <p class="text-xs font-bold uppercase tracking-[0.12em]">
-                    En attente de synchronisation
-                  </p>
-                  <p class="mt-2 text-sm">
-                    {{ result.message ?? 'Le scan sera vérifié à la synchronisation.' }}
-                  </p>
+              }
+              @case ('auth') {
+                <div class="flex items-start gap-3">
+                  <span
+                    class="grid size-10 flex-none place-items-center rounded-full bg-ink text-white"
+                  >
+                    <app-icon name="lock-closed" class="size-5" />
+                  </span>
+                  <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.12em]">Session expirée</p>
+                    <p class="mt-2 text-sm">Reconnectez-vous pour reprendre le contrôle.</p>
+                  </div>
                 </div>
-              </div>
-            }
-            @case ('invalid') {
-              <div class="flex items-start gap-3">
-                <span
-                  class="grid size-10 flex-none place-items-center rounded-full bg-rose-600 text-white"
-                >
-                  <app-icon name="exclamation-triangle" class="size-5" />
-                </span>
-                <div>
-                  <p class="text-xs font-bold uppercase tracking-[0.12em]">Scan refusé</p>
-                  <p class="mt-2 text-sm">Le serveur a refusé ce scan. Il ne sera pas réessayé.</p>
+              }
+              @default {
+                <div class="flex items-start gap-3">
+                  <span
+                    class="grid size-10 flex-none place-items-center rounded-full bg-ink-soft text-white"
+                  >
+                    <app-icon name="arrow-path" class="size-5" />
+                  </span>
+                  <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.12em]">
+                      Vérification impossible
+                    </p>
+                    <p class="mt-2 text-sm">
+                      {{ result.message ?? 'Le scan reste en attente sur cet appareil.' }}
+                    </p>
+                  </div>
                 </div>
-              </div>
+              }
             }
-            @case ('auth') {
-              <div class="flex items-start gap-3">
-                <span
-                  class="grid size-10 flex-none place-items-center rounded-full bg-ink text-white"
-                >
-                  <app-icon name="lock-closed" class="size-5" />
-                </span>
-                <div>
-                  <p class="text-xs font-bold uppercase tracking-[0.12em]">Session expirée</p>
-                  <p class="mt-2 text-sm">Reconnectez-vous pour reprendre le contrôle.</p>
-                </div>
-              </div>
-            }
-            @default {
-              <div class="flex items-start gap-3">
-                <span
-                  class="grid size-10 flex-none place-items-center rounded-full bg-ink-soft text-white"
-                >
-                  <app-icon name="arrow-path" class="size-5" />
-                </span>
-                <div>
-                  <p class="text-xs font-bold uppercase tracking-[0.12em]">
-                    Vérification impossible
-                  </p>
-                  <p class="mt-2 text-sm">
-                    {{ result.message ?? 'Le scan reste en attente sur cet appareil.' }}
-                  </p>
-                </div>
-              </div>
-            }
-          }
 
-          <div class="mt-4 flex flex-wrap gap-2">
-            @if (result.status === 'retryable') {
+            <div class="mt-4 flex flex-wrap gap-2">
+              @if (result.status === 'retryable') {
+                <button
+                  type="button"
+                  class="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-white"
+                  [disabled]="!online() || syncing()"
+                  (click)="retry()"
+                >
+                  <app-icon name="arrow-path" class="size-4" />
+                  Réessayer
+                </button>
+              }
               <button
                 type="button"
-                class="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-white"
-                [disabled]="!online() || syncing()"
-                (click)="retry()"
+                class="inline-flex h-11 items-center gap-2 rounded-full border border-current/20 bg-white/70 px-5 text-sm font-semibold"
+                (click)="scanNext()"
               >
-                <app-icon name="arrow-path" class="size-4" />
-                Réessayer
+                <app-icon name="arrow-right" class="size-4" />
+                Scanner suivant
               </button>
-            }
-            <button
-              type="button"
-              class="inline-flex h-11 items-center gap-2 rounded-full border border-current/20 bg-white/70 px-5 text-sm font-semibold"
-              (click)="scanNext()"
-            >
-              <app-icon name="arrow-right" class="size-4" />
-              Scanner suivant
-            </button>
-          </div>
-        </section>
-      }
+            </div>
+          </section>
+        }
+      </div>
     </section>
   `,
 })
