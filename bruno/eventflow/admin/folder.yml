@@ -1,0 +1,7 @@
+info:
+  name: Administration
+  type: folder
+  seq: 2
+  tags:
+    - admin
+    - mutating

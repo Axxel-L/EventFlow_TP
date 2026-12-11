@@ -1,0 +1,27 @@
+info:
+  name: Lister les événements
+  type: http
+  seq: 1
+  tags:
+    - read
+http:
+  method: GET
+  url: "{{apiUrl}}/events"
+  headers:
+    - name: Accept
+      value: application/ld+json
+  auth: inherit
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const first = res.body?.member?.[0];
+        if (first?.id) bru.setVar('eventId', first.id);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.member
+      operator: isArray
+settings:
+  encodeUrl: true

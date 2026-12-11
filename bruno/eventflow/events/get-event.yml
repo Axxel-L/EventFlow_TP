@@ -1,0 +1,26 @@
+info:
+  name: Afficher un événement
+  type: http
+  seq: 2
+  tags:
+    - read
+http:
+  method: GET
+  url: "{{apiUrl}}/events/{{eventId}}"
+  headers:
+    - name: Accept
+      value: application/ld+json
+  auth: inherit
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar('eventId')) throw new Error('Lancez d’abord « Lister les événements ».');
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.id
+      operator: isNumber
+settings:
+  encodeUrl: true

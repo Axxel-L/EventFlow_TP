@@ -1,0 +1,36 @@
+info:
+  name: Modifier l’événement créé
+  type: http
+  seq: 2
+  tags:
+    - admin
+    - mutating
+http:
+  method: PATCH
+  url: "{{apiUrl}}/events/{{createdEventId}}"
+  headers:
+    - name: Content-Type
+      value: application/merge-patch+json
+    - name: Accept
+      value: application/ld+json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "EventFlow Bruno patché {{$timestamp}}"
+      }
+  auth: inherit
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar('createdEventId')) throw new Error('Lancez d’abord « Créer un événement gratuit ».');
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.title
+      operator: contains
+      value: patché
+settings:
+  encodeUrl: true
