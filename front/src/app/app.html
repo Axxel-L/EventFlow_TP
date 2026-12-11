@@ -19,31 +19,58 @@
       </a>
 
       @if (auth.isAuthenticated()) {
-        <nav
-          class="nav-pill ml-2 hidden items-center md:inline-flex"
-          aria-label="Navigation principale"
-        >
-          @if (auth.isParticipant()) {
-            <a routerLink="/events" routerLinkActive="nav-link-active" ariaCurrentWhenActive="page"
-              >Concerts</a
-            >
-            <a routerLink="/aide" routerLinkActive="nav-link-active" ariaCurrentWhenActive="page"
-              >Aide</a
-            >
-          }
-          @if (auth.isScanner()) {
-            <a
-              routerLink="/statistiques"
-              routerLinkActive="nav-link-active"
-              ariaCurrentWhenActive="page"
-              >Statistiques</a
-            >
-            <a
-              routerLink="/controle"
-              routerLinkActive="nav-link-active"
-              ariaCurrentWhenActive="page"
-              >Contrôle</a
-            >
+        <nav class="ml-2 hidden items-center md:flex" aria-label="Navigation principale">
+          @if (auth.isParticipant() && auth.isScanner()) {
+            <lg-navbar tone="light">
+              <a
+                routerLink="/events"
+                routerLinkActive="nav-link-active"
+                ariaCurrentWhenActive="page"
+                >Concerts</a
+              >
+              <a routerLink="/aide" routerLinkActive="nav-link-active" ariaCurrentWhenActive="page"
+                >Aide</a
+              >
+              <a
+                routerLink="/statistiques"
+                routerLinkActive="nav-link-active"
+                ariaCurrentWhenActive="page"
+                >Statistiques</a
+              >
+              <a
+                routerLink="/controle"
+                routerLinkActive="nav-link-active"
+                ariaCurrentWhenActive="page"
+                >Contrôle</a
+              >
+            </lg-navbar>
+          } @else if (auth.isParticipant()) {
+            <lg-navbar tone="light">
+              <a
+                routerLink="/events"
+                routerLinkActive="nav-link-active"
+                ariaCurrentWhenActive="page"
+                >Concerts</a
+              >
+              <a routerLink="/aide" routerLinkActive="nav-link-active" ariaCurrentWhenActive="page"
+                >Aide</a
+              >
+            </lg-navbar>
+          } @else if (auth.isScanner()) {
+            <lg-navbar tone="light">
+              <a
+                routerLink="/statistiques"
+                routerLinkActive="nav-link-active"
+                ariaCurrentWhenActive="page"
+                >Statistiques</a
+              >
+              <a
+                routerLink="/controle"
+                routerLinkActive="nav-link-active"
+                ariaCurrentWhenActive="page"
+                >Contrôle</a
+              >
+            </lg-navbar>
           }
         </nav>
 
