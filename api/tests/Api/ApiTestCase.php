@@ -27,7 +27,7 @@ abstract class ApiTestCase extends BaseApiTestCase
         $schemaTool->createSchema($metadata);
     }
 
-    protected function createUser(string $email, string $password = 'password', array $roles = []): User
+    protected function createUser(string $email, string $password = 'password', array $roles = ['ROLE_USER']): User
     {
         $user = (new User($email))->setRoles($roles);
         $hasher = self::getContainer()->get('security.user_password_hasher');
