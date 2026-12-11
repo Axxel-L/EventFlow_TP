@@ -8,9 +8,11 @@
 - Helpers disponibles :
   - `createUser('alice@eventflow.test', 'password', ['ROLE_ADMIN'])`
   - `createAuthenticatedClient('alice@eventflow.test')` : passe par le vrai `POST /api/login`.
-- Exemples à imiter : `api/tests/Api/EventTest.php` et `api/tests/Api/RegistrationTest.php`.
+- Exemples à imiter : `api/tests/Api/EventTest.php`, `RegistrationTest.php` et `TicketCheckInTest.php`.
 - Les assertions portent sur le comportement HTTP/JSON, pas sur les détails d'implémentation.
-- Démonstration de concurrence : `scripts/concurrency-check.sh` (N inscriptions parallèles sur une jauge 3 → exactement 3 réussites).
+- Contrôle des billets (`TicketCheckInTest`) : 200 valide, 409 avec l'heure du premier scan, rejeu `scanId` idempotent, 404 inconnu, 403 `ROLE_USER`, 200 admin/scanner, 422 entrées invalides, 401 anonyme, inscription non confirmée non validée.
+- Démonstration de concurrence d'inscription : `scripts/concurrency-check.sh` (N inscriptions parallèles sur une jauge 3 → exactement 3 réussites).
+- Démonstration de concurrence du contrôle : `scripts/checkin-concurrency.sh` (N scans simultanés du même billet → exactement 1 `200`, N-1 `409`, une seule ligne `checked_in_at`). Le job `smoke` l'exécute.
 
 Exemple de test de règle métier :
 
