@@ -85,7 +85,7 @@ jobs:
           shellcheck scripts/*.sh
 
       - name: Syntaxe des scripts
-        run: for f in scripts/*.sh; do bash -n "$f"; done
+        run: for f in scripts/*.sh; do bash -n "$f" && sh -n "$f"; done
 
       - name: Configuration Compose
         run: docker compose config --quiet
@@ -131,6 +131,9 @@ jobs:
           done
           echo "Le mail n'est jamais arrivé dans Mailpit" >&2
           exit 1
+
+      - name: Concurrence du contrôle des billets
+        run: sh scripts/checkin-concurrency.sh
 
       - name: Logs en cas d'échec
         if: failure()
