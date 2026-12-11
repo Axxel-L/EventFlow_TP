@@ -1,17 +1,29 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth.guard';
-import { EventList } from './events/event-list';
-import { Help } from './help/help';
-import { Login } from './login/login';
+import { scannerGuard } from './core/scanner.guard';
 
 export const routes: Routes = [
-  { path: 'login', component: Login, title: 'Connexion · EventFlow' },
-  { path: 'aide', component: Help, title: 'Aide · EventFlow' },
+  {
+    path: 'login',
+    loadComponent: () => import('./login/login').then((m) => m.Login),
+    title: 'Connexion · EventFlow',
+  },
+  {
+    path: 'aide',
+    loadComponent: () => import('./help/help').then((m) => m.Help),
+    title: 'Aide · EventFlow',
+  },
   {
     path: 'events',
-    component: EventList,
+    loadComponent: () => import('./events/event-list').then((m) => m.EventList),
     canActivate: [authGuard],
     title: 'Concerts · EventFlow',
+  },
+  {
+    path: 'controle',
+    loadComponent: () => import('./checkin/checkin').then((m) => m.Checkin),
+    canActivate: [authGuard, scannerGuard],
+    title: 'Contrôle · EventFlow',
   },
   { path: '', pathMatch: 'full', redirectTo: 'events' },
   { path: '**', redirectTo: 'events' },
