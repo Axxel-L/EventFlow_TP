@@ -1,0 +1,28 @@
+info:
+  name: Supprimer l’événement créé
+  type: http
+  seq: 3
+  tags:
+    - admin
+    - mutating
+http:
+  method: DELETE
+  url: "{{apiUrl}}/events/{{createdEventId}}"
+  headers:
+    - name: Accept
+      value: application/ld+json
+  auth: inherit
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar('createdEventId')) throw new Error('Lancez d’abord « Créer un événement gratuit ».');
+    - type: after-response
+      code: |-
+        bru.setVar('createdEventId', '');
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "204"
+settings:
+  encodeUrl: true

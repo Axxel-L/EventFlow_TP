@@ -5,6 +5,10 @@
   "scripts": {
     "up": "docker compose up -d --build --wait",
     "down": "docker compose down",
-    "reset": "docker compose down -v && docker compose up -d --build --wait"
+    "reset": "docker compose down -v && docker compose up -d --build --wait",
+    "test:bruno": "npm run test:bruno:read && npm run test:bruno:admin",
+    "test:bruno:login": "cd bruno/eventflow && npx --yes @usebruno/cli@4 run auth --env local-user",
+    "test:bruno:read": "cd bruno/eventflow && npx --yes @usebruno/cli@4 run --tags=read --env local-user",
+    "test:bruno:admin": "cd bruno/eventflow && npx --yes @usebruno/cli@4 run --tags=admin --env local-admin"
   }
 }

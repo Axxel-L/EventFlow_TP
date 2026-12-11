@@ -1,0 +1,13 @@
+name: local-user
+description: Participant seed — lecture des événements et inscriptions
+variables:
+  - name: apiUrl
+    value: http://localhost:8000/api
+    description: API directe FrankenPHP
+  - name: profile
+    value: user
+  - name: email
+    value: user@eventflow.test
+  - name: password
+    value: password
+    description: Mot de passe de démonstration

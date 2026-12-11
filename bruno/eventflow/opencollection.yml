@@ -1,0 +1,53 @@
+opencollection: 1.0.0
+info:
+  name: EventFlow API
+  summary: Billetterie associative — parcours API Platform
+  version: 1.0.0
+request:
+  auth:
+    type: bearer
+    token: "{{token}}"
+  scripts:
+    - type: before-request
+      code: |-
+        const axios = require('axios');
+        const jwt = require('jsonwebtoken');
+
+        const envApiUrl = bru.getEnvVar('apiUrl');
+        const envProfile = bru.getEnvVar('profile');
+        const envEmail = bru.getEnvVar('email');
+        const envPassword = bru.getEnvVar('password');
+        const hasEnvironment = !!(envApiUrl || envEmail);
+        const apiUrl = envApiUrl || 'http://localhost:8000/api';
+        const profile = envProfile || 'user';
+        const email = envEmail || 'user@eventflow.test';
+        const password = envPassword || 'password';
+
+        if (envApiUrl) bru.deleteVar('apiUrl');
+        else bru.setVar('apiUrl', apiUrl);
+
+        if (!hasEnvironment) {
+          console.warn('Aucun environnement sélectionné : profil local-user utilisé par défaut.');
+        }
+
+        if (!apiUrl || !profile || !email || !password) {
+          throw new Error('Environnement incomplet : sélectionnez local-user, local-admin ou local-scanner.');
+        }
+
+        const owner = `${profile}:${email}`;
+        const token = bru.getVar('token');
+        const expiresAt = Number(bru.getVar('tokenExpiresAt') || 0);
+        const expiresSoon = Date.now() > expiresAt - 60000;
+        const needsLogin = !req.getTags().includes('auth');
+
+        if (needsLogin && (!token || owner !== bru.getVar('tokenOwner') || expiresSoon)) {
+          const response = await axios.post(`${apiUrl}/login`, { email, password });
+          const payload = jwt.decode(response.data.token);
+          bru.setVar('token', response.data.token);
+          bru.setVar('tokenOwner', owner);
+          bru.setVar('tokenExpiresAt', payload && payload.exp ? payload.exp * 1000 : Date.now() + 3300000);
+        }
+extensions:
+  bruno:
+    presets:
+      defaultEnvironment: local-user

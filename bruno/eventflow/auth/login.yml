@@ -1,0 +1,48 @@
+info:
+  name: Connexion
+  type: http
+  seq: 1
+  tags:
+    - auth
+http:
+  method: POST
+  url: "{{apiUrl}}/login"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "email": "{{email}}",
+        "password": "{{password}}"
+      }
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        req.setBody({
+          email: bru.getEnvVar('email') || 'user@eventflow.test',
+          password: bru.getEnvVar('password') || 'password'
+        });
+    - type: after-response
+      code: |-
+        if (res.body?.token) {
+          const payload = require('jsonwebtoken').decode(res.body.token) || {};
+          const profile = bru.getEnvVar('profile') || 'user';
+          const email = bru.getEnvVar('email') || 'user@eventflow.test';
+          bru.setVar('token', res.body.token);
+          bru.setVar('tokenOwner', `${profile}:${email}`);
+          bru.setVar('tokenExpiresAt', payload.exp ? payload.exp * 1000 : Date.now() + 3300000);
+          console.log(payload.exp ? `Token obtenu, expire à ${new Date(payload.exp * 1000).toLocaleTimeString()}` : 'Token obtenu');
+        }
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.token
+      operator: isString
+settings:
+  encodeUrl: true

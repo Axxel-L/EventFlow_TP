@@ -1,0 +1,40 @@
+info:
+  name: Créer un événement gratuit
+  type: http
+  seq: 1
+  tags:
+    - admin
+    - mutating
+http:
+  method: POST
+  url: "{{apiUrl}}/events"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/ld+json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "EventFlow Bruno {{$randomUUID}}",
+        "description": "Événement jetable de la collection Bruno.",
+        "startsAt": "2030-01-01T20:00:00+00:00",
+        "location": "Salle de test Bruno",
+        "priceCents": 0,
+        "capacity": 10
+      }
+  auth: inherit
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.body?.id) bru.setVar('createdEventId', res.body.id);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+    - expression: res.body.id
+      operator: isNumber
+settings:
+  encodeUrl: true
