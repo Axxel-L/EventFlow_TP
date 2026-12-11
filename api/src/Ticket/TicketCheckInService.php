@@ -37,8 +37,10 @@ final class TicketCheckInService
             throw new UnprocessableEntityHttpException('scanId invalide.');
         }
 
-        $recordedAt = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        $recordedAt = $now->setTimestamp($now->getTimestamp());
         $scannedAt = null === $scannedAt ? $recordedAt : $this->toUtc($scannedAt);
+        $scannedAt = $scannedAt->setTimestamp($scannedAt->getTimestamp());
 
         if ($scannedAt > $recordedAt->modify('+5 minutes')) {
             throw new UnprocessableEntityHttpException('scannedAt ne peut pas être dans le futur.');

@@ -145,7 +145,13 @@ export class CheckInService {
     };
     const scanner = this.auth.email();
 
-    if (null === scanner || !this.auth.isScanner() || this.syncing()) {
+    if (null === scanner || !this.auth.isScanner()) {
+      report.auth = 1;
+      report.message = 'Session expirée : reconnectez-vous pour synchroniser.';
+      return report;
+    }
+
+    if (this.syncing()) {
       return report;
     }
 

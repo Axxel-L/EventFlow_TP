@@ -357,6 +357,7 @@ export class Checkin {
   private destroyed = false;
   private lastCode = '';
   private lastCodeAt = 0;
+  private starting = false;
 
   constructor() {
     void this.checkIn.refreshPendingCount();
@@ -387,6 +388,20 @@ export class Checkin {
   }
 
   protected async startCamera(): Promise<void> {
+    if (this.starting) {
+      return;
+    }
+
+    this.starting = true;
+
+    try {
+      await this.startCameraInternal();
+    } finally {
+      this.starting = false;
+    }
+  }
+
+  private async startCameraInternal(): Promise<void> {
     this.cameraError.set(null);
     this.result.set(null);
 

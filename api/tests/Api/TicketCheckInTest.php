@@ -126,7 +126,10 @@ final class TicketCheckInTest extends ApiTestCase
         $scanId = Uuid::v4()->toRfc4122();
         $scanner = $this->createUser('scanner@eventflow.test', 'password', ['ROLE_SCANNER']);
 
-        $firstClient = $this->scan($scanner, $ticketUuid, $scanId, $this->now());
+        $scannedAt = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))
+            ->format('Y-m-d\TH:i:s.v\Z');
+
+        $firstClient = $this->scan($scanner, $ticketUuid, $scanId, $scannedAt);
         $this->assertResponseStatusCodeSame(200);
         $first = $firstClient->getResponse()->toArray();
 
