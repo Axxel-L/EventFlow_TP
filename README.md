@@ -21,7 +21,23 @@ Votre travail consiste à **intégrer des briques hétérogènes** (paiement, fi
 | File de messages | RabbitMQ 4 | http://localhost:15672 (guest / guest) |
 | Boîte mail de dev | Mailpit | http://localhost:8025 |
 
-Comptes de démo : `user@eventflow.test`, `admin@eventflow.test` et `scanner@eventflow.test` (contrôle des billets), mot de passe `password`.
+Comptes de démo : `user@eventflow.test` (participant), `admin@eventflow.test` et `scanner@eventflow.test` (compte organisation : statistiques + contrôle), mot de passe `password`.
+
+## Comptes et permissions
+
+| Compte | Rôles stockés | Accès |
+|---|---|---|
+| `user@eventflow.test` | `ROLE_USER` | Lister les concerts, s'inscrire, annuler, télécharger son billet |
+| `scanner@eventflow.test` | `ROLE_SCANNER` | Statistiques `/statistiques` et contrôle `/controle` uniquement |
+| `admin@eventflow.test` | `ROLE_ADMIN`, `ROLE_USER` | Gestion des concerts, statistiques, contrôle et parcours participant |
+
+Le compte scanner est un **compte organisation** : il ne peut ni lister les concerts, ni réserver, ni annuler une inscription, ni télécharger un billet. `ROLE_USER` est désormais un rôle participant explicite ; il n'est plus ajouté automatiquement à tous les comptes.
+
+Après un changement de rôles (mise à jour, migration, seed), **déconnectez-vous puis reconnectez-vous** : un ancien JWT conserve ses rôles jusqu'à son expiration.
+
+### Statistiques organisation
+
+`GET /api/organizer/stats` (JWT `ROLE_SCANNER` ou `ROLE_ADMIN`) renvoie uniquement des agrégats : événements, inscriptions confirmées et en attente, billets émis et contrôlés, taux de contrôle, dernier scan. Aucune donnée personnelle ni UUID de billet. Le front expose la page `/statistiques`, chargée à la demande et protégée par `scannerGuard`.
 
 ## Aperçu
 
@@ -115,14 +131,17 @@ api/
   src/Command/MailTestCommand.php test de la chaîne mail asynchrone
   src/Controller/HealthController.php   /health : à enrichir (robustesse)
   src/Controller/TicketCheckInController.php  POST /api/tickets/{uuid}/check-in
+  src/Controller/OrganizerStatsController.php GET /api/organizer/stats
   src/Ticket/TicketCheckInService.php  validation atomique, idempotence, 200/409/404
+  src/Service/OrganizerStatsService.php agrégats sans N+1 pour le compte organisation
   config/packages/security.yaml   firewalls JWT
   config/packages/messenger.yaml  files async / failed, routage des messages
   migrations/                     migrations Doctrine
   tests/Api/                      tests d'API (exemple à imiter)
 front/
-  src/app/core/                   AuthService, intercepteur JWT, guards
+  src/app/core/                   AuthService, intercepteur JWT, guards participant/scanner
   src/app/checkin/                page /controle, caméra, file IndexedDB, synchronisation
+  src/app/stats/                  page /statistiques et service d'agrégats
   src/app/events/                 liste des événements
   src/app/login/                  page de connexion
   ngsw-config.json                cache du service worker (jamais /api)
