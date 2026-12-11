@@ -73,6 +73,11 @@ jobs:
       - run: npm test -- --watch=false
       - run: npm run build
 
+      - name: Artefacts PWA
+        run: |
+          test -f dist/front/browser/manifest.webmanifest
+          test -f dist/front/browser/ngsw-worker.js
+
   scripts:
     name: Scripts + config Docker
     runs-on: ubuntu-latest
